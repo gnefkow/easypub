@@ -8,10 +8,6 @@ type TopBarProps = {
   onImport: () => void
   onUndo: () => void
   canUndo: boolean
-  queueOpen: boolean
-  onToggleQueue: () => void
-  endnotesOpen: boolean
-  onToggleEndnotes: () => void
   showDebug: boolean
   onToggleDebug: () => void
   showComponents: boolean
@@ -26,10 +22,6 @@ type TopBarProps = {
   onViewerLanguageChange: (language: string) => void
   onExecuteQueue: () => void
   canExecute: boolean
-  queueCount: number
-  spellcheckEnabled: boolean
-  onToggleSpellcheck: () => void
-  onShowDictionary: () => void
 }
 
 export default function TopBar({
@@ -37,10 +29,6 @@ export default function TopBar({
   onImport,
   onUndo,
   canUndo,
-  queueOpen,
-  onToggleQueue,
-  endnotesOpen,
-  onToggleEndnotes,
   showDebug,
   onToggleDebug,
   showComponents,
@@ -55,10 +43,6 @@ export default function TopBar({
   onViewerLanguageChange,
   onExecuteQueue,
   canExecute,
-  queueCount,
-  spellcheckEnabled,
-  onToggleSpellcheck,
-  onShowDictionary,
 }: TopBarProps) {
   const fileLabel = selectedWorkingFile
     ? workingFileTitles[selectedWorkingFile] ||
@@ -66,7 +50,7 @@ export default function TopBar({
     : 'Select working file…'
   return (
     <header
-      className="border-b border-slate-200 bg-white h-20"
+      className="h-20 border-b border-slate-200 bg-bg-primary"
       data-component="TopBar"
     >
       <div className="mx-auto grid h-20 max-w-7xl grid-cols-3 items-center gap-4 px-6">
@@ -104,21 +88,6 @@ export default function TopBar({
               ))}
             </select>
           </label>
-          <label className="flex items-center gap-1 text-xs font-semibold text-slate-600">
-            <input
-              type="checkbox"
-              checked={spellcheckEnabled}
-              onChange={onToggleSpellcheck}
-              className="accent-blue-500"
-            />
-            <span className="text-slate-500">Spellcheck</span>
-          </label>
-          <Button variant="secondary" onClick={onShowDictionary}>
-            Dictionary
-          </Button>
-          <Button variant="secondary" onClick={onToggleEndnotes}>
-            {endnotesOpen ? 'Hide Endnotes' : 'Endnotes'}
-          </Button>
           <Button variant="primary" onClick={onExecuteQueue} disabled={!canExecute}>
             Update Epub
           </Button>
@@ -150,11 +119,6 @@ export default function TopBar({
                 disabled: !canUndo,
               },
               {
-                id: 'queue',
-                label: queueOpen ? 'Hide Queue' : 'Show Queue',
-                onSelect: onToggleQueue,
-              },
-              {
                 id: 'debug',
                 label: showDebug ? 'Hide Debug' : 'Show Debug',
                 onSelect: onToggleDebug,
@@ -167,9 +131,6 @@ export default function TopBar({
             ]}
           />
         </div>
-      </div>
-      <div className="mx-auto max-w-7xl px-6 pb-4 text-xs text-slate-500">
-        {queueCount ? `${queueCount} queued` : ''}
       </div>
     </header>
   )

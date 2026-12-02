@@ -1,5 +1,4 @@
-import type { QueueItem } from '../types/reader'
-import Card from './Card'
+import type { QueueItem } from '../../types/reader'
 import { Button } from 'counterfoil-starter-kit'
 
 type QueueSidebarProps = {
@@ -9,9 +8,9 @@ type QueueSidebarProps = {
 
 export default function QueueSidebar({ items, onRemove }: QueueSidebarProps) {
   return (
-    <Card
-      className="w-64 shrink-0 h-full overflow-auto"
-      padding="md"
+    <div
+      className="h-full w-72 shrink-0 overflow-y-auto overflow-x-hidden border-0 bg-bg-primary p-4 font-uiTypeface"
+      style={{ maxWidth: '18rem' }}
       data-component="QueueSidebar"
     >
       <div className="flex items-center justify-between">
@@ -32,22 +31,22 @@ export default function QueueSidebar({ items, onRemove }: QueueSidebarProps) {
               {item.action === 'merge'
                 ? 'Content Break Removal'
                 : item.action === 'change-tag'
-                ? 'Tag Change'
-                : item.action === 'append-block'
-                ? 'Append Block'
-                : item.action === 'add-block'
-                ? 'Add Text Block'
-                : item.action === 'add-space-break'
-                ? 'Add Space Break'
-                : item.action === 'delete-block'
-                ? 'Delete Block'
-                : item.action === 'split-section'
-                ? 'Split Section'
-                : item.action === 'edit-text'
-                ? 'Edit Text'
-                : item.action === 'edit-html'
-                ? 'Edit Text'
-                : item.action}
+                  ? 'Tag Change'
+                  : item.action === 'append-block'
+                    ? 'Append Block'
+                    : item.action === 'add-block'
+                      ? 'Add Text Block'
+                      : item.action === 'add-space-break'
+                        ? 'Add Space Break'
+                        : item.action === 'delete-block'
+                          ? 'Delete Block'
+                          : item.action === 'split-section'
+                            ? 'Split Section'
+                            : item.action === 'edit-text'
+                              ? 'Edit Text'
+                              : item.action === 'edit-html'
+                                ? 'Edit Text'
+                                : item.action}
             </p>
             <p className="text-xs text-slate-500">{item.label}</p>
             {(item.action === 'edit-text' || item.action === 'edit-html') && (
@@ -63,6 +62,6 @@ export default function QueueSidebar({ items, onRemove }: QueueSidebarProps) {
           </div>
         ))}
       </div>
-    </Card>
+    </div>
   )
 }

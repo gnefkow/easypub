@@ -45,7 +45,7 @@ export default function AppLayout({
   }, [showComponents])
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-uiTypeface">
+    <div className="min-h-screen bg-bg-secondary text-slate-900 font-uiTypeface">
       {header}
       <main className="mx-auto flex h-[calc(100vh-80px)] max-w-7xl gap-6 px-6 py-6">
         {leftSidebar}

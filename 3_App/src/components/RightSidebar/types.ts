@@ -1,0 +1,1 @@
+export type RightSidebarPanel = 'queue' | 'endnotes' | 'dictionary'

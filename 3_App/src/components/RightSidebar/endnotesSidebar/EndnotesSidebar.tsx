@@ -2,7 +2,7 @@ import { useEffect, type MutableRefObject, type RefObject } from 'react'
 import { Plus } from 'lucide-react'
 import { Button } from 'counterfoil-starter-kit'
 import EndnoteBlock from './EndnoteBlock'
-import type { Endnote } from '../../types/reader'
+import type { Endnote } from '../../../types/reader'
 
 type EndnotesSidebarProps = {
   scrollContainerRef: RefObject<HTMLDivElement | null>
@@ -56,7 +56,7 @@ export default function EndnotesSidebar({
   return (
     <div
       ref={scrollContainerRef}
-      className="w-72 shrink-0 h-full overflow-y-auto overflow-x-hidden rounded-lg font-uiTypeface bg-bg-secondary border-0 p-4"
+      className="h-full w-72 shrink-0 overflow-y-auto overflow-x-hidden border-0 bg-bg-primary p-4 font-uiTypeface"
       style={{ maxWidth: '18rem' }}
       data-component="EndnotesSidebar"
     >

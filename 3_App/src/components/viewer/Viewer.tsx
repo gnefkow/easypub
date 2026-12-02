@@ -298,7 +298,10 @@ export default function Viewer({
   ])
 
   return (
-    <section className="flex h-full flex-col gap-3" data-component="Viewer">
+    <section
+      className="flex h-full flex-col gap-3 bg-bg-secondary"
+      data-component="Viewer"
+    >
       <div className="flex items-center justify-end gap-4">
         {isLoading && <span className="text-xs text-slate-400">Loading…</span>}
         <label className="flex items-center gap-2 text-xs text-slate-600 select-none">
@@ -323,9 +326,9 @@ export default function Viewer({
             onRequestClickOutside()
           }
         }}
-        className="relative flex-1 overflow-auto rounded-lg border-0 bg-white shadow-sm"
+        className="relative min-h-0 flex-1 overflow-auto bg-bg-secondary"
       >
-        <div className="mx-auto max-w-[600px] space-y-6 p-4">
+        <div className="mx-auto min-h-full max-w-[600px] space-y-6 rounded-lg border-0 bg-bg-primary p-4 shadow-sm">
           {sectionOrder.map((sectionIndex, idx) => {
             const ctx = deriveSectionContext(sectionIndex, idx, {
               sections,

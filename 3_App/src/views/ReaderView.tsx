@@ -9,11 +9,10 @@ import type {
 } from '../types/reader'
 import AppLayout from '../layouts/AppLayout'
 import TopBar from '../components/TopBar'
-import QueueSidebar from '../components/QueueSidebar'
-import EndnotesSidebar from '../components/endnotesSidebar/EndnotesSidebar'
+import RightSidebar from '../components/RightSidebar/RightSidebar'
+import type { RightSidebarPanel } from '../components/RightSidebar/types'
 import Viewer from '../components/viewer/Viewer'
 import ProgressBox from '../components/ProgressBox'
-import Modal from '../components/Modal'
 import SectionSidebar from '../components/sectionSidebar/SectionSidebar'
 import Home from './Home'
 import {
@@ -67,8 +66,8 @@ export default function ReaderView() {
   const [editHistory, setEditHistory] = useState<
     { id: string; action: string; timestamp: string }[]
   >([])
-  const [queueOpen, setQueueOpen] = useState(false)
-  const [endnotesOpen, setEndnotesOpen] = useState(false)
+  const [rightSidebarPanel, setRightSidebarPanel] =
+    useState<RightSidebarPanel | null>(null)
   const [endnotes, setEndnotes] = useState<Endnote[]>([])
   const [editingEndnoteUid, setEditingEndnoteUid] = useState<string | null>(null)
   const [focusedEndnoteUid, setFocusedEndnoteUid] = useState<string | null>(null)
@@ -103,7 +102,6 @@ export default function ReaderView() {
   const [customDictionary, setCustomDictionary] = useState<string[]>([])
   const [spellcheckEnabled, setSpellcheckEnabled] = useState(false)
   const [selectedSpellWord, setSelectedSpellWord] = useState<string | null>(null)
-  const [dictionaryModalOpen, setDictionaryModalOpen] = useState(false)
 
   const {
     powerMode,
@@ -212,8 +210,7 @@ export default function ReaderView() {
   const handleEndnoteTagClick = useCallback(
     (uid: string) => {
       endnoteFocusScrollTargetRef.current = 'sidebar'
-      setQueueOpen(false)
-      setEndnotesOpen(true)
+      setRightSidebarPanel('endnotes')
       setFocusedEndnoteUid(uid)
       if (editingBlockRef.current) {
         dismissEditingBlock()
@@ -558,8 +555,7 @@ export default function ReaderView() {
     setCodePanelBlockId(null)
     setEndnotes([])
     setEditingEndnoteUid(null)
-    setQueueOpen(false)
-    setEndnotesOpen(false)
+    setRightSidebarPanel(null)
     setFocusedBlock(null)
     setEditingBlock(null)
     setSelectedWorkingFile('')
@@ -1446,7 +1442,7 @@ export default function ReaderView() {
 
     const uid = crypto.randomUUID().slice(0, 4)
     setEndnotes((prev) => [...prev, { uid, text }])
-    setEndnotesOpen(true)
+    setRightSidebarPanel('endnotes')
     handleDeleteBlock(sectionIndex, block.id)
     handleQueueDeleteBlock(
       block.href,
@@ -2116,27 +2112,24 @@ export default function ReaderView() {
     setFocusedEndnoteUid((prev) => (prev === uid ? null : prev))
   }, [editingEndnoteUid])
 
+  const handleRightNavSelect = useCallback((panel: RightSidebarPanel) => {
+    setRightSidebarPanel((prev) => {
+      if (prev === panel) {
+        if (panel === 'endnotes') {
+          setFocusedEndnoteUid(null)
+        }
+        return null
+      }
+      return panel
+    })
+  }, [])
+
   const header = (
     <TopBar
       isUploading={isUploading}
       onImport={handleLoadClick}
       onUndo={handleUndo}
       canUndo={!!selectedWorkingFile && !!editHistory.length}
-      queueOpen={queueOpen}
-      onToggleQueue={() => {
-        setQueueOpen((prev) => !prev)
-        setEndnotesOpen(false)
-      }}
-      endnotesOpen={endnotesOpen}
-      onToggleEndnotes={() => {
-        setEndnotesOpen((prev) => {
-          if (prev) {
-            setFocusedEndnoteUid(null)
-          }
-          return !prev
-        })
-        setQueueOpen(false)
-      }}
       showDebug={showDebug}
       onToggleDebug={() => setShowDebug((prev) => !prev)}
       showComponents={showComponents}
@@ -2149,15 +2142,11 @@ export default function ReaderView() {
       onViewerLanguageChange={setViewerLanguage}
       onExecuteQueue={handleExecuteQueue}
       canExecute={!!(queueItems.length || endnotes.some((en) => en.text)) && !!selectedWorkingFile}
-      queueCount={queueItems.length}
       onShowHistory={() => setHistoryOpen(true)}
       onShowProgressBox={() => {
         setForceProgressVisible(true)
         setProgressModalOpen(true)
       }}
-      spellcheckEnabled={spellcheckEnabled}
-      onToggleSpellcheck={() => setSpellcheckEnabled((prev) => !prev)}
-      onShowDictionary={() => setDictionaryModalOpen(true)}
     />
   )
 
@@ -2182,23 +2171,30 @@ export default function ReaderView() {
       loading={titlesLoading}
     />
   )
-  const rightSidebar = endnotesOpen ? (
-    <EndnotesSidebar
+  const rightSidebar = showHome ? null : (
+    <RightSidebar
+      panel={rightSidebarPanel}
+      queueCount={queueItems.length}
+      onSelectPanel={handleRightNavSelect}
+      queueItems={queueItems}
+      onRemoveQueueItem={handleRemoveQueueItem}
+      dictionaryWords={customDictionary}
+      onRemoveDictionaryWord={handleRemoveFromDictionary}
+      spellcheckEnabled={spellcheckEnabled}
+      onToggleSpellcheck={() => setSpellcheckEnabled((prev) => !prev)}
       scrollContainerRef={endnotesSidebarScrollRef}
       endnoteFocusScrollTargetRef={endnoteFocusScrollTargetRef}
       endnotes={endnotes}
       focusedEndnoteUid={focusedEndnoteUid}
       editingEndnoteUid={editingEndnoteUid}
-      onRequestEdit={handleRequestEditEndnote}
-      onNavigateToViewer={handleSidebarEndnoteNavigate}
-      onCommit={handleCommitEndnote}
-      onCancel={handleCancelEndnoteEdit}
-      onCreate={handleCreateEndnote}
-      onDelete={handleDeleteEndnote}
+      onRequestEditEndnote={handleRequestEditEndnote}
+      onSidebarEndnoteNavigate={handleSidebarEndnoteNavigate}
+      onCommitEndnote={handleCommitEndnote}
+      onCancelEndnoteEdit={handleCancelEndnoteEdit}
+      onCreateEndnote={handleCreateEndnote}
+      onDeleteEndnote={handleDeleteEndnote}
     />
-  ) : queueOpen ? (
-    <QueueSidebar items={queueItems} onRemove={handleRemoveQueueItem} />
-  ) : null
+  )
 
   const displayedOrder = useMemo(() =>
     sectionMeta
@@ -2315,40 +2311,6 @@ export default function ReaderView() {
             endnoteFocusScrollTargetRef={endnoteFocusScrollTargetRef}
           />
         )}
-        <Modal
-          open={dictionaryModalOpen}
-          title={`Dictionary (${customDictionary.length} word${customDictionary.length === 1 ? '' : 's'})`}
-          onClose={() => setDictionaryModalOpen(false)}
-          widthClassName="max-w-lg"
-        >
-          {customDictionary.length === 0 ? (
-            <p className="py-4 text-center text-sm text-slate-400">
-              No words added yet. Click a highlighted word in the viewer to add
-              it.
-            </p>
-          ) : (
-            <ul className="mt-3 max-h-80 space-y-1 overflow-auto">
-              {[...customDictionary]
-                .sort((a, b) => a.localeCompare(b))
-                .map((word) => (
-                  <li
-                    key={word}
-                    className="flex items-center justify-between rounded px-2 py-1 text-sm text-slate-700 hover:bg-slate-50"
-                  >
-                    <span>{word}</span>
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveFromDictionary(word)}
-                      className="text-xs text-slate-400 hover:text-red-500"
-                    >
-                      Remove
-                    </button>
-                  </li>
-                ))}
-            </ul>
-          )}
-        </Modal>
-
         {historyOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6">
             <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white shadow-lg">

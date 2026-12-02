@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Menu } from 'lucide-react'
 import { Button } from 'counterfoil-starter-kit'
 import Card from '../Card'
+import ViewerColumnTopSpacer from '../viewer/ViewerColumnTopSpacer'
 import SectionListItem from './SectionListItem'
 
 type SectionMeta = {
@@ -35,21 +36,29 @@ export default function SectionSidebar({
   if (!isOpen) {
     return (
       <div
-        className="w-6 shrink-0 h-full rounded-lg bg-bg-primary hover:bg-bg-primary-hover cursor-pointer flex flex-col items-center pt-4"
-        onClick={() => setIsOpen(true)}
+        className="flex h-full w-6 shrink-0 flex-col gap-3"
         data-component="SectionSidebar"
       >
-        <Menu size={16} />
+        <ViewerColumnTopSpacer />
+        <button
+          type="button"
+          className="flex min-h-0 flex-1 cursor-pointer flex-col items-center rounded-lg bg-bg-primary pt-4 hover:bg-bg-primary-hover"
+          onClick={() => setIsOpen(true)}
+        >
+          <Menu size={16} />
+        </button>
       </div>
     )
   }
 
   return (
-    <Card
-      className="max-w-[360px] shrink-0 h-full overflow-auto font-uiTypeface bg-bg-secondary border-0"
-      padding="md"
-      data-component="SectionSidebar"
-    >
+    <div className="flex h-full max-w-[360px] shrink-0 flex-col gap-3">
+      <ViewerColumnTopSpacer />
+      <Card
+        className="min-h-0 flex-1 overflow-auto border-0 bg-bg-primary font-uiTypeface shadow-none"
+        padding="md"
+        data-component="SectionSidebar"
+      >
       <div className="mb-2">
         <Button
           variant="tertiary"
@@ -96,6 +105,7 @@ export default function SectionSidebar({
           )
         )}
       </div>
-    </Card>
+      </Card>
+    </div>
   )
 }

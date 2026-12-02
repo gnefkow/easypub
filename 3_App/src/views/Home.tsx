@@ -50,7 +50,7 @@ export default function Home({ onSelectBook }: HomeProps) {
 
   return (
     <div
-      className="flex h-full flex-col rounded-lg border-0 bg-white shadow-sm"
+      className="flex h-full flex-col rounded-lg border-0 bg-bg-primary shadow-sm"
       data-component="Home"
     >
       <div className="p-4">

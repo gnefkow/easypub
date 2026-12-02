@@ -5,10 +5,10 @@ import Subscript from '@tiptap/extension-subscript'
 import Superscript from '@tiptap/extension-superscript'
 import { Copy } from 'lucide-react'
 import { Button } from 'counterfoil-starter-kit'
-import Tooltip from '../Tooltip'
-import InlineFormatToolbar from '../viewer/richText/InlineFormatToolbar'
-import sanitizeInlineHtml from '../viewer/richText/sanitizeInlineHtml'
-import type { Endnote } from '../../types/reader'
+import Tooltip from '../../Tooltip'
+import InlineFormatToolbar from '../../viewer/richText/InlineFormatToolbar'
+import sanitizeInlineHtml from '../../viewer/richText/sanitizeInlineHtml'
+import type { Endnote } from '../../../types/reader'
 
 type EndnoteBlockProps = {
   endnote: Endnote
@@ -24,7 +24,7 @@ type EndnoteBlockProps = {
 
 export default function EndnoteBlock({
   endnote,
-  displayNumber,
+  displayNumber: _displayNumber,
   isEditing,
   isFocused,
   onRequestEdit,
@@ -119,13 +119,6 @@ export default function EndnoteBlock({
   }, [])
 
   const [copied, setCopied] = useState(false)
-  const handleCopyAnchor = useCallback((e: ReactMouseEvent) => {
-    e.stopPropagation()
-    const anchor = `<a>placeholder-${endnote.uid}</a>`
-    navigator.clipboard.writeText(anchor)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
-  }, [endnote.uid])
 
   const handleTitleNavigate = useCallback(
     (e: ReactMouseEvent) => {
@@ -186,15 +179,22 @@ export default function EndnoteBlock({
         >
           {endnote.uid}
         </span>
-        <Tooltip label={copied ? 'Copied!' : 'Copy anchor'}>
-          <Button
-            variant="tertiary"
-            size="sm"
-            icon={<Copy size={12} />}
-            aria-label="Copy anchor"
-            onClick={handleCopyAnchor}
-          />
-        </Tooltip>
+        <span onClick={(e) => e.stopPropagation()} role="presentation">
+          <Tooltip label={copied ? 'Copied!' : 'Copy anchor'}>
+            <Button
+              variant="tertiary"
+              size="sm"
+              icon={<Copy size={12} />}
+              aria-label="Copy anchor"
+              onClick={() => {
+                const anchor = `<a>placeholder-${endnote.uid}</a>`
+                navigator.clipboard.writeText(anchor)
+                setCopied(true)
+                setTimeout(() => setCopied(false), 1500)
+              }}
+            />
+          </Tooltip>
+        </span>
       </div>
       <p
         className="endnote-block-item__body text-sm text-slate-700 font-contentTypeface"
