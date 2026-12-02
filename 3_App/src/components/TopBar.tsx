@@ -4,6 +4,7 @@ import Dropdown from './Dropdown'
 import { LANGUAGE_OPTIONS } from '../utils/languages'
 
 type TopBarProps = {
+  onEasyPubClick?: () => void
   isUploading: boolean
   onImport: () => void
   onUndo: () => void
@@ -25,6 +26,7 @@ type TopBarProps = {
 }
 
 export default function TopBar({
+  onEasyPubClick,
   isUploading,
   onImport,
   onUndo,
@@ -49,15 +51,22 @@ export default function TopBar({
       selectedWorkingFile.replace(/\.epub$/i, '')
     : 'Select working file…'
   return (
-    <header
-      className="h-20 border-b border-slate-200 bg-bg-primary"
-      data-component="TopBar"
-    >
-      <div className="mx-auto grid h-20 max-w-7xl grid-cols-3 items-center gap-4 px-6">
+    <header className="bg-bg-primary" data-component="TopBar">
+      <div className="top-bar-inner">
         <div>
-          <p className="text-xs uppercase tracking-wide text-slate-500">
-            EasyPub
-          </p>
+          {onEasyPubClick ? (
+            <button
+              type="button"
+              onClick={onEasyPubClick}
+              className="text-xs uppercase tracking-wide text-slate-500 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
+            >
+              EasyPub
+            </button>
+          ) : (
+            <p className="text-xs uppercase tracking-wide text-slate-500">
+              EasyPub
+            </p>
+          )}
         </div>
         <div className="flex justify-center">
           <Dropdown

@@ -65,23 +65,31 @@ export default function ProgressBox({
       open={visible}
       title={displayTitle}
       stickyFooter={isComplete}
+      bodyFillsSpace={isComplete}
       footer={
         isComplete ? (
-          <div className="flex w-full flex-col gap-2 sm:flex-row sm:justify-end">
-            <Button variant="secondary" size="lg" onClick={onBackHome}>
-              Back Home
-            </Button>
-            <Button variant="primary" size="lg" onClick={onContinueEditing}>
+          <div className="modal-card__footer-actions">
+            <Button
+              variant="primary"
+              size="md"
+              width="fill"
+              onClick={onContinueEditing}
+            >
               Continue editing
+            </Button>
+            <Button
+              variant="tertiary"
+              size="md"
+              width="fill"
+              onClick={onBackHome}
+            >
+              Back Home
             </Button>
           </div>
         ) : undefined
       }
     >
-      <div
-        className="mt-3 space-y-2 text-xs text-slate-700"
-        data-component="ProgressBox"
-      >
+      <div className="space-y-2" data-component="ProgressBox">
         {steps.map((step) => (
           <div key={step.id} className="flex items-center gap-2">
             <span

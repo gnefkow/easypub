@@ -1,13 +1,18 @@
 import { createPortal } from 'react-dom'
-import { type ReactNode } from 'react'
+import { type MouseEvent, type ReactNode } from 'react'
+import { X } from 'lucide-react'
+import { Button } from 'counterfoil-starter-kit'
 
 type ModalProps = {
   open: boolean
   title?: string
   onClose?: () => void
+  onOverlayClick?: () => void
   children: ReactNode
   widthClassName?: string
   stickyFooter?: boolean
+  /** When sticky, let the body grow to fill space so long content scrolls (ProgressBox). */
+  bodyFillsSpace?: boolean
   footer?: ReactNode
 }
 
@@ -15,9 +20,11 @@ export default function Modal({
   open,
   title,
   onClose,
+  onOverlayClick,
   children,
   widthClassName = 'max-w-md',
   stickyFooter = false,
+  bodyFillsSpace = false,
   footer,
 }: ModalProps) {
   if (!open || typeof document === 'undefined') {
@@ -39,27 +46,46 @@ export default function Modal({
     .filter(Boolean)
     .join(' ')
 
-  const titleRow = title ? (
-    <div
-      className={
-        stickyFooter
-          ? 'modal-card__header flex items-center justify-between'
-          : 'flex items-center justify-between'
-      }
-    >
-      <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
-      {onClose && (
-        <button
-          type="button"
-          onClick={onClose}
-          className="text-sm font-semibold text-slate-600 hover:text-slate-900"
-          aria-label="Close modal"
-        >
-          X
-        </button>
-      )}
+  const closeControl = onClose ? (
+    <div className="modal-card__close">
+      <Button
+        variant="tertiary"
+        size="md"
+        onClick={onClose}
+        icon={<X size={16} />}
+        aria-label="Close modal"
+      />
     </div>
   ) : null
+
+  const titleRow = title ? (
+    <div
+      className={[
+        'modal-card__header',
+        onClose ? 'modal-card__header--with-close' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      <h3 className="font-uiTypeface text-h-3 font-heavy text-text-primary">
+        {title}
+      </h3>
+    </div>
+  ) : null
+
+  const bodyClassName = [
+    'modal-card__body font-uiTypeface text-body-1 text-text-secondary',
+    stickyFooter && bodyFillsSpace ? 'modal-card__body--fill' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  const handleOverlayClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) {
+      return
+    }
+    onOverlayClick?.()
+  }
 
   return createPortal(
     <div
@@ -67,16 +93,18 @@ export default function Modal({
       role="dialog"
       aria-modal="true"
       aria-label={title || 'Modal'}
+      onClick={onOverlayClick ? handleOverlayClick : undefined}
     >
       <div className={cardClassName}>
+        {closeControl}
         {titleRow}
         {stickyFooter ? (
           <>
-            <div className="modal-card__body">{children}</div>
+            <div className={bodyClassName}>{children}</div>
             {footer ? <div className="modal-card__footer">{footer}</div> : null}
           </>
         ) : (
-          children
+          <div className={bodyClassName}>{children}</div>
         )}
       </div>
     </div>,

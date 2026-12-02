@@ -13,6 +13,7 @@ import RightSidebar from '../components/RightSidebar/RightSidebar'
 import type { RightSidebarPanel } from '../components/RightSidebar/types'
 import Viewer from '../components/viewer/Viewer'
 import ProgressBox from '../components/ProgressBox'
+import SaveBeforeHomeModal from '../components/SaveBeforeHomeModal'
 import SectionSidebar from '../components/sectionSidebar/SectionSidebar'
 import Home from './Home'
 import {
@@ -95,6 +96,8 @@ export default function ReaderView() {
   const [titlesLoading, setTitlesLoading] = useState(false)
   const [forceProgressVisible, setForceProgressVisible] = useState(false)
   const [progressModalOpen, setProgressModalOpen] = useState(false)
+  const [saveBeforeHomeOpen, setSaveBeforeHomeOpen] = useState(false)
+  const navigateHomeAfterQueueRef = useRef(false)
   const [book, setBook] = useState<any | null>(null)
   const [currentSectionIndex, setCurrentSectionIndex] = useState<number | null>(
     null
@@ -540,7 +543,30 @@ export default function ReaderView() {
     }
   }
 
+  const handleEasyPubClick = () => {
+    if (!book) {
+      return
+    }
+    if (queueItems.length === 0) {
+      handleBackHome()
+      return
+    }
+    setSaveBeforeHomeOpen(true)
+  }
+
+  const handleSaveBeforeHomeDiscard = () => {
+    setSaveBeforeHomeOpen(false)
+    handleBackHome()
+  }
+
+  const handleSaveBeforeHomeSave = () => {
+    setSaveBeforeHomeOpen(false)
+    navigateHomeAfterQueueRef.current = true
+    void handleExecuteQueue()
+  }
+
   const handleBackHome = () => {
+    setSaveBeforeHomeOpen(false)
     if (book?.destroy) {
       book.destroy()
     }
@@ -1306,13 +1332,14 @@ export default function ReaderView() {
     if (!response.ok) {
       const err = await response.json().catch(() => ({}))
       console.error('Queue submit failed:', err)
+      navigateHomeAfterQueueRef.current = false
       setIsLoading(false)
       setProgressVisible(false)
       return
     }
 
     const pollUntilDone = () =>
-      new Promise<void>((resolve) => {
+      new Promise<boolean>((resolve) => {
         const interval = window.setInterval(async () => {
           try {
             const res = await fetch(
@@ -1328,11 +1355,11 @@ export default function ReaderView() {
               if (data.history) {
                 setEditHistory(data.history)
               }
-              resolve()
+              resolve(true)
             } else if (data.phase === 'error') {
               window.clearInterval(interval)
               console.error('Queue processing error:', data.error)
-              resolve()
+              resolve(false)
             }
           } catch {
             // Transient network error — keep polling
@@ -1340,7 +1367,19 @@ export default function ReaderView() {
         }, 500)
       })
 
-    await pollUntilDone()
+    const queueSucceeded = await pollUntilDone()
+
+    if (navigateHomeAfterQueueRef.current) {
+      navigateHomeAfterQueueRef.current = false
+      if (queueSucceeded) {
+        setIsLoading(false)
+        setProgressVisible(false)
+        setProgressPhase('idle')
+        handleBackHome()
+        return
+      }
+    }
+
     setQueueItems([])
     setOptimisticAddBlocksByQueueId({})
     setSplitMarkers([])
@@ -2124,8 +2163,14 @@ export default function ReaderView() {
     })
   }, [])
 
+  const saveBeforeHomeBookTitle = selectedWorkingFile
+    ? workingFileTitles[selectedWorkingFile] ||
+      selectedWorkingFile.replace(/\.epub$/i, '')
+    : ''
+
   const header = (
     <TopBar
+      onEasyPubClick={book ? handleEasyPubClick : undefined}
       isUploading={isUploading}
       onImport={handleLoadClick}
       onUndo={handleUndo}
@@ -2233,6 +2278,14 @@ export default function ReaderView() {
 
   return (
     <>
+      <SaveBeforeHomeModal
+        open={saveBeforeHomeOpen}
+        changeCount={queueItems.length}
+        bookTitle={saveBeforeHomeBookTitle}
+        onClose={() => setSaveBeforeHomeOpen(false)}
+        onSave={handleSaveBeforeHomeSave}
+        onDiscard={handleSaveBeforeHomeDiscard}
+      />
       <ProgressBox
         title={`Updating ${progressTotal} items in ${selectedWorkingFile || 'epub'}`}
         total={progressTotal}
