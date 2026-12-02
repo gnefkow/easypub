@@ -2179,10 +2179,12 @@ export default function ReaderView() {
       onToggleDebug={() => setShowDebug((prev) => !prev)}
       showComponents={showComponents}
       onToggleComponents={() => setShowComponents((prev) => !prev)}
-      workingFiles={workingFiles}
-      workingFileTitles={workingFileTitles}
-      selectedWorkingFile={selectedWorkingFile}
-      onWorkingFileSelect={handleWorkingFileSelect}
+      bookTitle={
+        book && selectedWorkingFile
+          ? workingFileTitles[selectedWorkingFile] ||
+            selectedWorkingFile.replace(/\.epub$/i, '')
+          : undefined
+      }
       viewerLanguage={viewerLanguage}
       onViewerLanguageChange={setViewerLanguage}
       onExecuteQueue={handleExecuteQueue}

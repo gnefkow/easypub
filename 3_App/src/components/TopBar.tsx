@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react'
+import { Ellipsis } from 'lucide-react'
 import { Button } from 'counterfoil-starter-kit'
 import Dropdown from './Dropdown'
 import { LANGUAGE_OPTIONS } from '../utils/languages'
@@ -15,10 +15,8 @@ type TopBarProps = {
   onToggleComponents: () => void
   onShowHistory: () => void
   onShowProgressBox: () => void
-  workingFiles: string[]
-  workingFileTitles: Record<string, string>
-  selectedWorkingFile: string
-  onWorkingFileSelect: (filename: string) => void
+  /** Viewer only: EPUB title or filename fallback (ticket 120). */
+  bookTitle?: string
   viewerLanguage: string
   onViewerLanguageChange: (language: string) => void
   onExecuteQueue: () => void
@@ -37,79 +35,69 @@ export default function TopBar({
   onToggleComponents,
   onShowHistory,
   onShowProgressBox,
-  workingFiles,
-  workingFileTitles,
-  selectedWorkingFile,
-  onWorkingFileSelect,
+  bookTitle,
   viewerLanguage,
   onViewerLanguageChange,
   onExecuteQueue,
   canExecute,
 }: TopBarProps) {
-  const fileLabel = selectedWorkingFile
-    ? workingFileTitles[selectedWorkingFile] ||
-      selectedWorkingFile.replace(/\.epub$/i, '')
-    : 'Select working file…'
+  const selectedLanguageLabel =
+    LANGUAGE_OPTIONS.find((opt) => opt.value === viewerLanguage)?.label ??
+    viewerLanguage
+
   return (
     <header className="bg-bg-primary" data-component="TopBar">
       <div className="top-bar-inner">
-        <div>
+        <div className="top-bar-easypub">
           {onEasyPubClick ? (
-            <button
-              type="button"
-              onClick={onEasyPubClick}
-              className="text-xs uppercase tracking-wide text-slate-500 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2"
-            >
+            <Button variant="tertiary" size="md" onClick={onEasyPubClick}>
               EasyPub
-            </button>
+            </Button>
           ) : (
-            <p className="text-xs uppercase tracking-wide text-slate-500">
+            <span className="top-bar-easypub__label text-button-md text-[var(--button-tertiary-text)]">
               EasyPub
-            </p>
+            </span>
           )}
         </div>
-        <div className="flex justify-center">
-          <Dropdown
-            variant="text"
-            label={fileLabel}
-            showIconRight
-            iconRight={<ChevronDown />}
-            items={workingFiles.map((file) => ({
-              id: file,
-              label: workingFileTitles[file] || file.replace(/\.epub$/i, ''),
-              onSelect: () => onWorkingFileSelect(file),
-            }))}
-          />
-        </div>
-        <div className="flex items-center justify-end gap-2">
-          <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-            <span className="text-slate-500">Language</span>
-            <select
-              value={viewerLanguage}
-              onChange={(event) => onViewerLanguageChange(event.target.value)}
-              className="rounded border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-600"
-              aria-label="Hyphenation language"
+        <div className="top-bar-center flex min-w-0 justify-center">
+          {bookTitle ? (
+            <h5
+              className="top-bar-book-title font-uiTypeface text-h-5 font-heavy text-text-primary"
+              title={bookTitle}
             >
-              {LANGUAGE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Button variant="primary" onClick={onExecuteQueue} disabled={!canExecute}>
-            Update Epub
-          </Button>
+              {bookTitle}
+            </h5>
+          ) : null}
+        </div>
+        <div className="top-bar-actions flex items-center justify-end">
+          {onEasyPubClick ? (
+            <Button variant="primary" onClick={onExecuteQueue} disabled={!canExecute}>
+              Update Epub
+            </Button>
+          ) : null}
+          {/* TopBar More Menu */}
           <Dropdown
             variant="button"
+            buttonVariant="tertiary"
             showText={false}
-            showIconRight
-            iconRight={<ChevronDown />}
+            showIconLeft
+            iconLeft={<Ellipsis />}
+            triggerAriaLabel="TopBar More Menu"
             items={[
               {
                 id: 'history',
                 label: 'File History',
                 onSelect: onShowHistory,
+              },
+              {
+                id: 'language',
+                label: `Language: ${selectedLanguageLabel}`,
+                selectedSubmenuId: viewerLanguage,
+                submenu: LANGUAGE_OPTIONS.map((opt) => ({
+                  id: opt.value,
+                  label: opt.label,
+                  onSelect: () => onViewerLanguageChange(opt.value),
+                })),
               },
               {
                 id: 'components',
