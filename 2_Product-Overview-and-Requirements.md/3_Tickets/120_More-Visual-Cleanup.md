@@ -1,6 +1,6 @@
 ---
 **Status**: Shipped (2026-12-01)
-**Commit**: `085736d095f513b8d714276d92fedf94568019ab` (`085736d`)
+**Commit**: `aef4f15751f272013034a20a1ab31b665666f4f6` (`aef4f15`)
 **Keywords**: ticket 120, TopBar, TopBar More Menu, BookList, ListItem, EasyPub, book title, h5, hyphenation language, flyout submenu, Dropdown, body margin, 120rem, viewerLanguage, Update Epub, Ellipsis
 ---
 
