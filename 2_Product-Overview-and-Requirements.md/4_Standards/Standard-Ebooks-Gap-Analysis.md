@@ -4,6 +4,9 @@ Working note for making EasyPub a great tool for [Standard Ebooks](https://stand
 
 **Target user:** An SE volunteer who currently uses Sigil. We want EasyPub to make them faster and more efficient -- even if it's just for a quick pass before they do fancier things.
 
+
+Specfically, the Standard Ebooks toolkit excels at standardising the file structure of pubs. EasyPub occupies the space before: cleaning up the actual content (in particular, from ORC/calibre created PDF conversions that often have artifacts such as page numbers and footnotes in the epub).
+
 Where the SE manual is silent, the directive is to follow the **Chicago Manual of Style**.
 
 

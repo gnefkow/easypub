@@ -1,6 +1,6 @@
 ---
 **Status**: Completed (2026-11-22)
-**Keywords**: make-endnote, Make Endnote, convert block to endnote, TextBlock, TextBlockToolbar, ReaderView, handleMakeEndnoteFromBlock, handleSelectAction, EndnotesSidebar, Endnote, delete-block, handleQueueDeleteBlock, queuedForDelete, stripNoterefAnchorsFromBlockHtml, sanitizeInlineHtml, Viewer, powerMode, Cmd+Shift+E, EndnoteBlock, ticket 104, ticket 116
+**Keywords**: make-endnote, Make Endnote, convert block to endnote, TextBlock, TextBlockToolbar, ReaderView, handleMakeEndnoteFromBlock, handleSelectAction, EndnotesSidebar, Endnote, delete-block, handleQueueDeleteBlock, queuedForDelete, stripNoterefAnchorsFromBlockHtml, sanitizeInlineHtml, Viewer, powerMode, Cmd+Shift+E, EndnoteBlock, endnote-block-item, endnotes sidebar spacing, ticket 104, ticket 116
 ---
 
 ## **Overview**
@@ -114,4 +114,46 @@ Prerequisites: `npm run dev` (5173 + 5174). Open a working file with body text a
 - Power mode **⌘⇧E** in `Viewer.tsx`.
 - **Restore** remains decoupled from the new endnote (v1).
 - No server changes.
+
+
+----------------------------------------------------------------------------------------------------
+
+
+## **Follow-up: `EndnoteBlock` list item appearance (2026-11-23)**
+
+While exercising **Make Endnote**, Nefko tuned spacing on read-mode rows in `EndnotesSidebar` so new endnotes are easier to scan (same list item users land on after conversion).
+
+
+### **Goal**
+
+- Visible horizontal inset **inside** the hover band (text no longer flush to the grey background edges).
+- Slightly more vertical padding on each row.
+- **No** gap between the placeholder/copy **meta** row and the citation body.
+- Side gutters so hover blocks do not read edge-to-edge against the card.
+
+
+### **Root cause**
+
+Tailwind `px-*` / `py-*` on the row did not reliably apply in this stack (see note in `3_App/src/index.css` about unreliable generated utilities). Hover still painted the full row box, so missing padding looked like “no side padding” even when classes were present in source.
+
+
+### **What shipped**
+
+| Area | Implementation |
+|------|----------------|
+| Row shell | `3_App/src/index.css` — `.endnote-block-item` (`padding: 0.625rem 1rem`; `margin` left/right `0.5rem`; hover `var(--bg-secondary-hover)`) |
+| Meta row | `.endnote-block-item__meta` — `margin-bottom: 0` |
+| Body | `.endnote-block-item__body` on citation `<p>` — `margin: 0` |
+| Edit mode | `.endnote-block-item--editing` — same side margins; bordered card; token background |
+| Component wiring | `3_App/src/components/endnotesSidebar/EndnoteBlock.tsx` — uses classes above instead of Tailwind padding/hover on the row |
+
+Pattern aligned with `SectionListItem` token hover (`var(--bg-secondary-hover)`). Memory: `0_AI-Infra/memories/2026-11-23.md`.
+
+
+### **Files touched (this follow-up)**
+
+| File | Change |
+|------|--------|
+| `3_App/src/components/endnotesSidebar/EndnoteBlock.tsx` | `endnote-block-item*` classes for read/edit rows |
+| `3_App/src/index.css` | `.endnote-block-item`, `__meta`, `__body`, `--editing` |
 

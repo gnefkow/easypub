@@ -1,5 +1,6 @@
 ---
 **Status**: In progress (2026-12-01) — **Steps 1–2 shipped**; Step 3 (Counterfoil tertiary token) and remaining TopBar visual items not started
+**Commit**: `73155f84ef608f713bf72a30dda480650cabff06` (`73155f8`)
 **Keywords**: ticket 119, EasyPub, save-before-home, SaveBeforeHomeModal, Modal, ProgressBox, TopBar, onEasyPubClick, navigateHomeAfterQueueRef, modal-card, modal-card__footer-actions, bodyFillsSpace, onOverlayClick, uiTypeface, text-h-3, sticky-footer
 ---
 
