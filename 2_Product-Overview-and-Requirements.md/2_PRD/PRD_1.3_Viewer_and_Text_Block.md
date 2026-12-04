@@ -33,7 +33,7 @@ The TextBlock enables users to queue up actions to.
 
 **Action Sequence:**
 WHEN the user clicks the buttons to queue up actions, changes happen in the front end immediatley that tell the user that the action has been queued.
-    - Display in `QueueSidebar`: the change that has been initiated is listed as a list item in the `QueueSidebar`
+    - Display in the right sidebar **Queue** panel (`QueueSidebar`): each queued change is listed; the user can **Undo** an item before **Update Epub** runs the batch.
     - Changes to `TextBlock` Component: the component changes visual styles based on the specific change queued up. 
 The changes aren't actually made until after the user executes the batch with the "Save Epub" button. 
 
@@ -88,7 +88,7 @@ THEN:
 
 ## **Spellcheck**
 
-Text blocks support optional spellcheck (red unknown words, green dictionary words in view mode). Spellcheck is toggled from the TopBar and does not modify saved epub content.
+Text blocks support optional spellcheck (red unknown words, green dictionary words in view mode). Spellcheck is toggled from the right sidebar **Spellcheck & Dictionary** panel (and does not modify saved epub content). Per-book dictionary words are listed and removable in the same panel.
 
 - **View mode:** Server-processed highlight spans in the block HTML display layer.
 - **Edit mode:** TipTap (`TextBlockRichEditor`) with server-driven red underlines via ProseMirror decorations; browser native spellcheck is disabled.

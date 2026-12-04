@@ -197,7 +197,7 @@ export default function EndnoteBlock({
         </span>
       </div>
       <p
-        className="endnote-block-item__body text-sm text-slate-700 font-contentTypeface"
+        className="endnote-block-item__body text-xs text-slate-700 font-contentTypeface"
         dangerouslySetInnerHTML={{ __html: endnote.text || '<em>Empty endnote</em>' }}
       />
     </div>

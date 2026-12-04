@@ -21,18 +21,18 @@ Here are Nefko's computer specs:
 
 
 ----------------------------------------------------------------------------------------------------
-**Stale dev servers (5173 / 5174)**
+**Stale dev servers (48692 / 48693)**
 
-EasyPub runs two processes in dev: Vite on **5173** and the Express API on **5174** (`npm run dev`).
+EasyPub runs two processes in dev: Vite on **48692** and the Express API on **48693** (`npm run dev`). Open the app at **http://localhost:48692** (not 5173 — other Node apps often use 5173/5174).
 
 If something **should** be happening on the server (new API route, server-side logging, spellcheck, etc.) but nothing shows up in the terminal — especially right after server work — the cause is often a **stale process still holding a port**. The new server prints startup lines and exits; the browser keeps working (client-side epub loading), but API calls hit the old server without the new code.
 
 **When you (Johannes) suspect this:** remind Nefko to kill both ports and restart. **Always print these commands in chat exactly:**
 
 ```bash
-lsof -ti :5173 | xargs kill
-lsof -ti :5174 | xargs kill
-npm run dev
+lsof -ti :48692 | xargs kill
+lsof -ti :48693 | xargs kill
+cd 3_App && npm run dev
 ```
 
 After restart, confirm the `[server]` process **stays running** (no immediate `exited with code 0`). Server-side logs appear in the **`[server]`** / `[0]` terminal output, not in the Vite pane.

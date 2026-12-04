@@ -7,7 +7,7 @@ import spellcheckRouter from './routes/spellcheck.js'
 await ensureDirs()
 
 const app = express()
-const port = process.env.WORKING_FILES_PORT || 5174
+const port = process.env.WORKING_FILES_PORT || 48693
 
 app.use('/api', (req, _res, next) => {
   if (req.method !== 'GET' || !req.path.endsWith('/working-files')) {

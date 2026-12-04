@@ -12,7 +12,7 @@ type RightNavBarProps = {
 const PANELS: { id: RightSidebarPanel; label: string; icon: typeof ListTodo }[] = [
   { id: 'queue', label: 'Queue', icon: ListTodo },
   { id: 'endnotes', label: 'Endnotes', icon: StickyNote },
-  { id: 'dictionary', label: 'Dictionary', icon: BookA },
+  { id: 'dictionary', label: 'Spellcheck & Dictionary', icon: BookA },
 ]
 
 export default function RightNavBar({

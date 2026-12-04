@@ -59,7 +59,7 @@ export default function AppLayout({
       >
         {layout === 'reader' ? (
           <div
-            className="reader-workspace flex h-full min-h-0 w-full gap-6"
+            className="reader-workspace h-full min-h-0 w-full"
             data-component="ReaderWorkspace"
           >
             <div
@@ -69,7 +69,7 @@ export default function AppLayout({
               {leftSidebar}
             </div>
             <div
-              className="reader-workspace__column reader-workspace__column--viewer flex min-h-0 flex-1 flex-col"
+              className="reader-workspace__column reader-workspace__column--viewer flex min-h-0 flex-col"
               data-reader-column="viewer"
             >
               {children}

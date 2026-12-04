@@ -42,7 +42,7 @@ export default function RightSidebarPanel({
       <div
         ref={scrollContainerRef}
         onScroll={handleScroll}
-        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 pb-4"
+        className="right-sidebar-panel__body min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-[24px] pb-4"
       >
         {children}
       </div>

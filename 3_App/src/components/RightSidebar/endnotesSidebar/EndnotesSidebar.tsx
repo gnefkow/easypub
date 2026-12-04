@@ -2,6 +2,7 @@ import { useEffect, type MutableRefObject, type RefObject } from 'react'
 import { Plus } from 'lucide-react'
 import { Button } from 'counterfoil-starter-kit'
 import RightSidebarPanel from '../RightSidebarPanel'
+import RightSidebarPanelEmpty from '../RightSidebarPanelEmpty'
 import EndnoteBlock from './EndnoteBlock'
 import type { Endnote } from '../../../types/reader'
 
@@ -61,27 +62,30 @@ export default function EndnotesSidebar({
       dataComponent="EndnotesSidebar"
       scrollContainerRef={scrollContainerRef}
     >
-      <div className="space-y-1">
-        {endnotes.map((endnote, index) => (
-          <EndnoteBlock
-            key={endnote.uid}
-            endnote={endnote}
-            displayNumber={index + 1}
-            isEditing={editingEndnoteUid === endnote.uid}
-            isFocused={
-              focusedEndnoteUid === endnote.uid && editingEndnoteUid !== endnote.uid
-            }
-            onRequestEdit={onRequestEdit}
-            onNavigateToViewer={onNavigateToViewer}
-            onCommit={onCommit}
-            onCancel={onCancel}
-            onDelete={onDelete}
-          />
-        ))}
-      </div>
-
-      {!endnotes.length && (
-        <p className="mb-3 text-xs text-slate-400">No endnotes yet.</p>
+      {endnotes.length > 0 ? (
+        <div className="space-y-1">
+          {endnotes.map((endnote, index) => (
+            <EndnoteBlock
+              key={endnote.uid}
+              endnote={endnote}
+              displayNumber={index + 1}
+              isEditing={editingEndnoteUid === endnote.uid}
+              isFocused={
+                focusedEndnoteUid === endnote.uid && editingEndnoteUid !== endnote.uid
+              }
+              onRequestEdit={onRequestEdit}
+              onNavigateToViewer={onNavigateToViewer}
+              onCommit={onCommit}
+              onCancel={onCancel}
+              onDelete={onDelete}
+            />
+          ))}
+        </div>
+      ) : (
+        <RightSidebarPanelEmpty
+          title="No endnotes yet"
+          description="Make an endnote from a paragraph or use Add Endnote below."
+        />
       )}
 
       <div className="mt-3">

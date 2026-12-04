@@ -57,8 +57,8 @@ WHEN the user clicks the `Update Epub` Button, THEN a process runs that re-organ
 - src/views/Home.tsx — File selection screen
 - src/components/viewer/ — Display components (Viewer.tsx, Section.tsx, TextBlock.tsx, SectionBoundaryCard.tsx)
 - src/components/sectionSidebar/ — Section navigation sidebar
-- src/components/QueueSidebar.tsx — Shows queued edits
-- src/components/TopBar.tsx — Header with file controls
+- src/components/RightSidebar/ — Right nav bar + content surface (Queue, Endnotes, Spellcheck & Dictionary)
+- src/components/TopBar.tsx — Header with file controls (including viewer language in ⋯ menu)
 - src/components/ProgressBox.tsx — Update Epub progress / completion modal
 - src/types/reader.ts — Core type definitions (TextBlock, LoadedSection, SectionMeta, QueueItem)
 - server/index.js — Express backend: EPUB upload, parsing, queue execution, history/undo, ensure/strip block IDs
@@ -78,4 +78,8 @@ Client polls /api/working-files/:filename/progress every 500ms for progress upda
 On completion → clean EPUB reloaded under a blocking modal
   - Continue editing → ensure-block-ids again → reload → stay in reader
   - Back Home (or close app) → leave working file clean of EasyPub IDs
+
+# Reader layout (book loaded)
+---
+The reader is three columns: **section sidebar**, **viewer**, **right sidebar**. The viewer’s horizontal position is anchored to the **center of the reader workspace**, not the gap between open sidebars, so opening or closing the section list or right panels does not shift the viewer sideways ([ticket 122](../3_Tickets/122_Reader-Layout-Queue-Dictionary-Polish.md)).
 

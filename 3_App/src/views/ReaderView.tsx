@@ -2232,6 +2232,8 @@ export default function ReaderView() {
       onRemoveDictionaryWord={handleRemoveFromDictionary}
       spellcheckEnabled={spellcheckEnabled}
       onToggleSpellcheck={() => setSpellcheckEnabled((prev) => !prev)}
+      viewerLanguage={viewerLanguage}
+      onViewerLanguageChange={setViewerLanguage}
       scrollContainerRef={endnotesSidebarScrollRef}
       endnoteFocusScrollTargetRef={endnoteFocusScrollTargetRef}
       endnotes={endnotes}

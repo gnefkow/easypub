@@ -4,6 +4,8 @@
 */
 :root {
   --bg-primary: #fbfbfb;
+  /* Darker than counterfoil default (tuned for #fff) so hover reads on #fbfbfb */
+  --bg-primary-hover: #f0f0f0;
   --border-card: #ffffff;
   /* Room for reader-card drop-shadow (blur + offset); columns use overflow: visible. */
   --reader-shadow-gutter: 0.75rem;

@@ -13,6 +13,8 @@ export type ContentSurfaceProps = {
   onRemoveDictionaryWord: (word: string) => void
   spellcheckEnabled: boolean
   onToggleSpellcheck: () => void
+  viewerLanguage: string
+  onViewerLanguageChange: (language: string) => void
   scrollContainerRef: RefObject<HTMLDivElement | null>
   endnoteFocusScrollTargetRef: MutableRefObject<'viewer' | 'sidebar' | null>
   endnotes: Endnote[]
@@ -34,6 +36,8 @@ export default function ContentSurface({
   onRemoveDictionaryWord,
   spellcheckEnabled,
   onToggleSpellcheck,
+  viewerLanguage,
+  onViewerLanguageChange,
   scrollContainerRef,
   endnoteFocusScrollTargetRef,
   endnotes,
@@ -75,6 +79,8 @@ export default function ContentSurface({
           onRemove={onRemoveDictionaryWord}
           spellcheckEnabled={spellcheckEnabled}
           onToggleSpellcheck={onToggleSpellcheck}
+          viewerLanguage={viewerLanguage}
+          onViewerLanguageChange={onViewerLanguageChange}
         />
       )}
     </div>

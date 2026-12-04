@@ -1,5 +1,6 @@
 ---
-**Status**: Ready to merge
+**Status**: Completed (2026-12-03)
+**Commit**: `50eb3acce8f0fd8f8351edfbebc902c57ecf32e8` (`50eb3ac`)
 **Keywords**: ticket 121, ReaderWorkspace, AppLayout, SectionSidebar, RightSidebar, RightSidebarPanel, ContentSurface, RightNavBar, SelectButton, Viewer, visual cleanup, reader layout, bg-bg-secondary, shadow-surface, TopBar
 ---
 

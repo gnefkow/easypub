@@ -41,7 +41,7 @@ Edit-mode underlines are a display layer only — they never modify `block.html`
 
 ## **Architecture: Server-Side Processing**
 
-Spell-check runs on the **Express API** (`5174`), not in the browser.
+Spell-check runs on the **Express API** (dev default port **48693**), not in the browser.
 
 **Why server-side?**
 
@@ -164,7 +164,7 @@ Dictionary files live on the server alongside the epub, consistent with history 
 ### **Lookup rules**
 
 - Dictionary lookup is **case-insensitive** ("Dasein" matches "dasein").
-- The user's original casing is preserved in the stored array and shown in the Dictionary modal.
+- The user's original casing is preserved in the stored array and shown in the dictionary word list.
 
 
 ----------------------------------------------------------------------------------------------------
@@ -172,10 +172,20 @@ Dictionary files live on the server alongside the epub, consistent with history 
 
 ## **User Interface**
 
+### **Right sidebar: Spellcheck & Dictionary panel**
+
+When a book is loaded, spellcheck and per-book dictionary are controlled from the **Spellcheck & Dictionary** panel in the unified right sidebar ([ticket 118](../3_Tickets/118_Right-Sidebar.md), [ticket 122](../3_Tickets/122_Reader-Layout-Queue-Dictionary-Polish.md)). The panel is opened from the right nav (book icon); clicking the same nav control again closes the content surface.
+
+| Control | Behavior |
+|---------|----------|
+| **Spellcheck toggle** | Turns highlight display on or off for loaded sections. When off, view-mode blocks render `block.html` without highlight spans. Spellcheck data may still be fetched in the background so turning spellcheck back on can be immediate for sections already processed. |
+| **Viewer language** | Shown when spellcheck is **on**. Sets `viewerLanguage` (same state as TopBar **Language** in the ⋯ menu). Changing either control updates the other. Used for viewer hyphenation (`lang` on text blocks). Does **not** switch the server `nspell` dictionary (still `en_US` in v1). |
+| **Dictionary list** | Alphabetic list of custom words for the open book. **Remove** deletes a word from `{filename}.dictionary.json` and reverts matching green highlights to red in loaded sections. There is no in-panel control to type a new word; words are added only from the viewer (below). |
+| **Panel count** | Header count reflects the number of dictionary words, not spellcheck state. |
+
 ### **TopBar**
 
-- **Spellcheck checkbox** -- toggles highlight display. When off, blocks render `block.html` as before. Spellcheck data may still be fetched in the background so toggling back on is instant.
-- **Dictionary button** -- opens the Dictionary modal (available regardless of spellcheck toggle).
+- **Language** (⋯ More menu submenu) -- same `viewerLanguage` as the Spellcheck & Dictionary panel. Either entry point updates both.
 
 ### **View-mode highlights**
 
@@ -201,15 +211,13 @@ Clicking elsewhere in the block (not on a highlighted word) enters edit mode as 
 
 ### **Removing a word from the dictionary**
 
-1. User clicks **Dictionary** in the TopBar.
-2. A centered modal opens (existing `Modal` component: `modal-overlay` / `modal-card`).
-3. Title shows word count, e.g. "Dictionary (14 words)".
-4. Words are listed alphabetically, each with a **Remove** button.
-5. Removing a word swaps all matching green highlights back to red in the DOM and persists the updated array to the server.
+1. User opens **Spellcheck & Dictionary** in the right sidebar.
+2. User clicks **Remove** on a listed word.
+3. The word is removed from `{filename}.dictionary.json`; matching green highlights in loaded sections revert to red.
 
 ### **Empty dictionary state**
 
-The modal shows a short message when no words have been added yet.
+When the book has no custom words yet, the dictionary section shows no list. Words appear in the list after the user adds at least one word from the viewer.
 
 
 ----------------------------------------------------------------------------------------------------
@@ -263,15 +271,16 @@ Spellcheck highlights and the custom dictionary are **session/working-file metad
 | File | Role |
 |------|------|
 | `server/index.js` | `nspell` init, `spellcheckBlockHtml`, `spellcheckBlocks`, dictionary read/write, API endpoints |
-| `src/views/ReaderView.tsx` | Dictionary state, spellcheck toggle, section sync, Dictionary modal, add/remove handlers, `fetchSpellcheckHtml` callback |
+| `src/views/ReaderView.tsx` | Dictionary state, `spellcheckEnabled`, `viewerLanguage`, section sync, dictionary add/remove handlers, `fetchSpellcheckHtml` callback, right sidebar panel state |
+| `src/components/RightSidebar/DictionarySidebar.tsx` | Spellcheck & Dictionary panel UI |
+| `src/components/RightSidebar/ContentSurface.tsx` | Routes right nav selection to Queue, Endnotes, or Spellcheck & Dictionary |
 | `src/components/viewer/TextBlock.tsx` | Renders `spellcheckHtml` in view mode; word selection click handler; passes spellcheck props to editor |
 | `src/components/viewer/richText/TextBlockRichEditor.tsx` | TipTap editor; `spellcheck="false"`; registers spellcheck decoration extension |
 | `src/components/viewer/richText/SpellcheckDecoration.ts` | ProseMirror plugin for inline `.spell-unknown` decorations |
 | `src/components/viewer/richText/spellcheckRanges.ts` | Parses server `spellcheckHtml` into ProseMirror position ranges |
 | `src/components/viewer/richText/useEditModeSpellcheck.ts` | Edit-entry fetch, debounced re-check, hide-while-stale, race-safe decoration updates |
 | `src/components/viewer/TextBlockToolbar.tsx` | "Add to Dictionary" button when a word is selected |
-| `src/components/TopBar.tsx` | Spellcheck checkbox and Dictionary button |
-| `src/components/Modal.tsx` | Dictionary modal shell |
+| `src/components/TopBar.tsx` | Viewer language submenu (⋯ menu); synced with Spellcheck & Dictionary panel |
 | `src/types/reader.ts` | `spellcheckHtml?` on `TextBlock` |
 | `src/index.css` | `.spell-unknown`, `.spell-dictionary`, `.spell-selected`; `.tiptap .spell-unknown` for edit mode |
 | `workingFiles/{book}.epub.dictionary.json` | Per-book custom dictionary (created on first add) |
@@ -293,7 +302,7 @@ Spellcheck highlights and the custom dictionary are **session/working-file metad
 
 ## **Dev Environment Note**
 
-EasyPub dev runs two processes: Vite on **5173** and the Express API on **5174**. If server-side features stop working after a restart, a stale process may still be holding a port. See [Johannes.md](../../0_AI-Infra/Johannes.md) (Stale dev servers section).
+EasyPub dev runs two processes: Vite on **48692** and the Express API on **48693**. If server-side features stop working after a restart, a stale process may still be holding a port. See [Johannes.md](../../0_AI-Infra/Johannes.md) (Stale dev servers section).
 
 
 ----------------------------------------------------------------------------------------------------
@@ -307,5 +316,7 @@ Implementation and follow-up work are tracked in:
 |--------|------|--------|
 | **106 — Spellcheck Highlights** | [3_Tickets/106_Spellcheck-Highlights.md](../3_Tickets/106_Spellcheck-Highlights.md) | Implemented (view-mode highlights, dictionary, server-side spellcheck) |
 | **107 — Spellcheck lines not displaying in edit mode** | [3_Tickets/107_Spellcheck-lines-not-displaying-in-edit-mode.md](../3_Tickets/107_Spellcheck-lines-not-displaying-in-edit-mode.md) | Implemented (edit-mode decorations, debounced re-check, browser spellcheck disabled) |
+| **118 — Right sidebar** | [3_Tickets/118_Right-Sidebar.md](../3_Tickets/118_Right-Sidebar.md) | Implemented (nav + Queue, Endnotes, dictionary content surface) |
+| **122 — Spellcheck & Dictionary panel polish** | [3_Tickets/122_Reader-Layout-Queue-Dictionary-Polish.md](../3_Tickets/122_Reader-Layout-Queue-Dictionary-Polish.md) | Implemented (panel layout, language sync, queue row component, viewer centering) |
 
 When in doubt about intended behavior, this PRD is the source of truth. Tickets describe how a feature was built or what still needs to be done.
