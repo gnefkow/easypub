@@ -1,5 +1,6 @@
 import type { QueueItem } from '../../types/reader'
 import { Button } from 'counterfoil-starter-kit'
+import RightSidebarPanel from './RightSidebarPanel'
 
 type QueueSidebarProps = {
   items: QueueItem[]
@@ -8,18 +9,8 @@ type QueueSidebarProps = {
 
 export default function QueueSidebar({ items, onRemove }: QueueSidebarProps) {
   return (
-    <div
-      className="h-full w-72 shrink-0 overflow-y-auto overflow-x-hidden border-0 bg-bg-primary p-4 font-uiTypeface"
-      style={{ maxWidth: '18rem' }}
-      data-component="QueueSidebar"
-    >
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-          Queue
-        </h2>
-        <span className="text-xs text-slate-400">{items.length}</span>
-      </div>
-      <div className="mt-3 space-y-2 text-sm text-slate-700">
+    <RightSidebarPanel title="Queue" count={items.length} dataComponent="QueueSidebar">
+      <div className="space-y-2 text-sm text-slate-700">
         {!items.length && (
           <div className="rounded-md border border-dashed border-slate-200 p-3 text-xs text-slate-400">
             No queued changes yet.
@@ -62,6 +53,6 @@ export default function QueueSidebar({ items, onRemove }: QueueSidebarProps) {
           </div>
         ))}
       </div>
-    </div>
+    </RightSidebarPanel>
   )
 }

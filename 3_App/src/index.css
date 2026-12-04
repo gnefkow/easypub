@@ -43,6 +43,11 @@
     border-bottom: 1px solid var(--border-tertiary);
   }
 
+  [data-component='TopBar'][data-top-bar-layout='reader'] {
+    background-color: transparent;
+    border-bottom: none;
+  }
+
   [data-component='TopBar'] .top-bar-inner {
     width: 100%;
     max-width: 120rem;
@@ -70,6 +75,123 @@
 
   [data-component='TopBar'] .top-bar-actions {
     gap: 0.5rem;
+  }
+
+  /* Reader three-column workspace (ticket 121). */
+  [data-component='ReaderWorkspace'].reader-workspace {
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 0;
+  }
+
+  [data-component='ReaderWorkspace'] .reader-workspace__column {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  [data-component='ReaderWorkspace'] .reader-workspace__column--left {
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+    width: max-content;
+    max-width: 360px;
+    padding-inline: var(--reader-shadow-gutter);
+    padding-bottom: var(--reader-shadow-gutter);
+  }
+
+  [data-component='ReaderWorkspace'] .reader-workspace__column--right {
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+    width: max-content;
+    padding-inline: var(--reader-shadow-gutter);
+    padding-bottom: var(--reader-shadow-gutter);
+  }
+
+  [data-component='ReaderWorkspace'] .reader-workspace__column--viewer {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+    padding-inline: var(--reader-shadow-gutter);
+    padding-bottom: var(--reader-shadow-gutter);
+  }
+
+  [data-reader-column='section'] > *,
+  [data-reader-column='right'] > *,
+  [data-reader-column='viewer'] > * {
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+
+  /*
+   Reader card chrome (ticket 121).
+   Sidebars: elevation on `.reader-card-elevated` via filter (not clipped by scroll).
+   Viewer column: no card elevation — `.viewer-section` carries shadow; tray is secondary.
+  */
+  .reader-card-shell {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: 100%;
+    border: 1px solid var(--border-card);
+    border-radius: 0.5rem;
+    background-color: var(--bg-primary);
+  }
+
+  .reader-card-elevated {
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1;
+    flex: 1 1 0%;
+    min-height: 0;
+    max-height: 100%;
+    /* Same layers as --shadow-surface (.viewer-section uses box-shadow). */
+    filter: drop-shadow(0 4px 12px rgb(0 0 0 / 0.08))
+      drop-shadow(0 1px 4px rgb(0 0 0 / 0.06));
+  }
+
+  [data-reader-column='viewer'] .reader-card-elevated {
+    filter: none;
+  }
+
+  [data-reader-column='viewer'] .reader-card-shell {
+    border-color: transparent;
+    background-color: var(--bg-secondary);
+  }
+
+  [data-reader-column='viewer'] .reader-card-shell__scroll {
+    background-color: var(--bg-secondary);
+  }
+
+  /* Inset sections so box-shadow isn't clipped by overflow-x on the scrollport */
+  [data-reader-column='viewer'] .viewer-section {
+    margin-inline: 8px;
+  }
+
+  .reader-card-shell__scroll {
+    min-height: 0;
+    flex: 1 1 0%;
+    overflow: auto;
+    overflow-x: hidden;
+  }
+
+  /* Right sidebar panels: fixed width (Queue / Endnotes / Dictionary). */
+  [data-component='ContentSurface'] {
+    box-sizing: border-box;
+    width: var(--right-sidebar-content-width);
+    min-width: var(--right-sidebar-content-width);
+    max-width: var(--right-sidebar-content-width);
+    flex: 0 0 var(--right-sidebar-content-width);
+  }
+
+  .right-sidebar-panel-header--scrolled {
+    box-shadow: 0 4px 8px -2px rgb(0 0 0 / 0.08);
   }
 
   /* BookList: match TopBar `.top-bar-inner` horizontal constraints (ticket 120). */
@@ -282,8 +404,8 @@
   /* Viewer section: uses tokens directly (Tailwind bg-* not reliably generated) */
   .viewer-section {
     background-color: var(--bg-primary);
-    border: 1px solid var(--border-tertiary);
-    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    border: 1px solid transparent;
+    box-shadow: var(--shadow-surface);
   }
 
   /* TextBlock: default and hover backgrounds */

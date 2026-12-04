@@ -22,13 +22,17 @@ export default function RightNavBar({
 }: RightNavBarProps) {
   return (
     <nav
-      className="flex h-full w-11 shrink-0 flex-col items-center gap-1 bg-bg-primary py-3"
+      className={[
+        'flex h-full w-11 shrink-0 flex-col items-center gap-1 bg-bg-primary py-3',
+        activePanel ? 'border-l-2 border-border-card' : '',
+      ].join(' ')}
       data-component="RightNavBar"
       aria-label="Right sidebar"
     >
       {PANELS.map(({ id, label, icon: Icon }) => (
         <Tooltip key={id} label={label} placement="left">
           <SelectButton
+            size="lg"
             selected={activePanel === id}
             aria-label={label}
             onClick={() => onSelect(id)}

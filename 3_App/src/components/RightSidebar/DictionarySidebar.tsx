@@ -1,3 +1,5 @@
+import RightSidebarPanel from './RightSidebarPanel'
+
 type DictionarySidebarProps = {
   words: string[]
   onRemove: (word: string) => void
@@ -12,17 +14,11 @@ export default function DictionarySidebar({
   onToggleSpellcheck,
 }: DictionarySidebarProps) {
   return (
-    <div
-      className="h-full w-72 shrink-0 overflow-y-auto overflow-x-hidden border-0 bg-bg-primary p-4 font-uiTypeface"
-      style={{ maxWidth: '18rem' }}
-      data-component="DictionarySidebar"
+    <RightSidebarPanel
+      title="Dictionary"
+      count={words.length}
+      dataComponent="DictionarySidebar"
     >
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-          Dictionary
-        </h2>
-        <span className="text-xs text-slate-400">{words.length}</span>
-      </div>
       <label className="mb-4 flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-600">
         <input
           type="checkbox"
@@ -57,6 +53,6 @@ export default function DictionarySidebar({
             ))}
         </ul>
       )}
-    </div>
+    </RightSidebarPanel>
   )
 }

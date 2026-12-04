@@ -47,7 +47,10 @@ export default function ContentSurface({
   onDeleteEndnote,
 }: ContentSurfaceProps) {
   return (
-    <div className="h-full shrink-0" data-component="ContentSurface">
+    <div
+      className="flex h-full min-h-0 shrink-0 flex-col overflow-hidden border-r-2 border-border-tertiary"
+      data-component="ContentSurface"
+    >
       {panel === 'queue' && (
         <QueueSidebar items={queueItems} onRemove={onRemoveQueueItem} />
       )}

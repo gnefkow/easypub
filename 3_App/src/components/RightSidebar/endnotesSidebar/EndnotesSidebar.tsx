@@ -1,6 +1,7 @@
 import { useEffect, type MutableRefObject, type RefObject } from 'react'
 import { Plus } from 'lucide-react'
 import { Button } from 'counterfoil-starter-kit'
+import RightSidebarPanel from '../RightSidebarPanel'
 import EndnoteBlock from './EndnoteBlock'
 import type { Endnote } from '../../../types/reader'
 
@@ -54,19 +55,12 @@ export default function EndnotesSidebar({
   }, [focusedEndnoteUid, scrollContainerRef, endnoteFocusScrollTargetRef])
 
   return (
-    <div
-      ref={scrollContainerRef}
-      className="h-full w-72 shrink-0 overflow-y-auto overflow-x-hidden border-0 bg-bg-primary p-4 font-uiTypeface"
-      style={{ maxWidth: '18rem' }}
-      data-component="EndnotesSidebar"
+    <RightSidebarPanel
+      title="Endnotes"
+      count={endnotes.length}
+      dataComponent="EndnotesSidebar"
+      scrollContainerRef={scrollContainerRef}
     >
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-          Endnotes
-        </h2>
-        <span className="text-xs text-slate-400">{endnotes.length}</span>
-      </div>
-
       <div className="space-y-1">
         {endnotes.map((endnote, index) => (
           <EndnoteBlock
@@ -87,9 +81,7 @@ export default function EndnotesSidebar({
       </div>
 
       {!endnotes.length && (
-        <p className="text-xs text-slate-400 mb-3">
-          No endnotes yet.
-        </p>
+        <p className="mb-3 text-xs text-slate-400">No endnotes yet.</p>
       )}
 
       <div className="mt-3">
@@ -103,6 +95,6 @@ export default function EndnotesSidebar({
           Add Endnote
         </Button>
       </div>
-    </div>
+    </RightSidebarPanel>
   )
 }

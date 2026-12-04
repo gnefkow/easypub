@@ -14,6 +14,9 @@ export default {
         onPrimary: '#ffffff',
         secondary: '#10b981',
         onSecondary: '#ffffff',
+        border: {
+          card: 'var(--border-card)',
+        },
       },
       borderRadius: {
         sm: '0.375rem',

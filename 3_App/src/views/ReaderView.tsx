@@ -2194,6 +2194,9 @@ export default function ReaderView() {
         setForceProgressVisible(true)
         setProgressModalOpen(true)
       }}
+      powerMode={book ? powerMode : undefined}
+      onTogglePowerMode={book ? handleTogglePowerMode : undefined}
+      layout={book ? 'reader' : 'home'}
     />
   )
 
@@ -2310,6 +2313,7 @@ export default function ReaderView() {
         leftSidebar={leftSidebar}
         rightSidebar={rightSidebar}
         showComponents={showComponents}
+        layout={showHome ? 'home' : 'reader'}
       >
         <input
           ref={fileInputRef}
@@ -2324,7 +2328,6 @@ export default function ReaderView() {
           <Viewer
             sections={sections}
             powerMode={powerMode}
-            onTogglePowerMode={handleTogglePowerMode}
             focusedBlock={powerMode ? focusedBlock : null}
             editingBlock={editingBlock}
             onRequestFocusBlock={handleRequestFocusBlock}

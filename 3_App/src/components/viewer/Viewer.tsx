@@ -13,7 +13,6 @@ type BlockRef = { sectionIndex: number; blockId: string }
 type ViewerProps = {
   sections: LoadedSection[]
   powerMode: boolean
-  onTogglePowerMode: () => void
   viewerLanguage: string
   focusedBlock: BlockRef | null
   editingBlock: BlockRef | null
@@ -62,7 +61,6 @@ type ViewerProps = {
 export default function Viewer({
   sections,
   powerMode,
-  onTogglePowerMode,
   viewerLanguage,
   focusedBlock,
   editingBlock,
@@ -299,36 +297,28 @@ export default function Viewer({
 
   return (
     <section
-      className="flex h-full flex-col gap-3 bg-bg-secondary"
+      className="flex h-full min-h-0 w-full flex-col bg-bg-secondary"
       data-component="Viewer"
     >
-      <div className="flex items-center justify-end gap-4">
-        {isLoading && <span className="text-xs text-slate-400">Loading…</span>}
-        <label className="flex items-center gap-2 text-xs text-slate-600 select-none">
-          <span>Power Mode</span>
-          <input
-            type="checkbox"
-            checked={powerMode}
-            onChange={onTogglePowerMode}
-            className="h-4 w-4"
-            style={{ accentColor: 'var(--fg-primary)' }}
-            aria-label="Toggle Power Mode"
-          />
-        </label>
-      </div>
-      <div
-        ref={scrollContainerRef}
-        onMouseDownCapture={(event) => {
-          const target = event.target as unknown
-          if (!(target instanceof Element)) return
-          const insideTextBlock = target.closest('[data-textblock-id]')
-          if (!insideTextBlock) {
-            onRequestClickOutside()
-          }
-        }}
-        className="relative min-h-0 flex-1 overflow-auto bg-bg-secondary"
-      >
-        <div className="mx-auto min-h-full max-w-[600px] space-y-6 rounded-lg border-0 bg-bg-primary p-4 shadow-sm">
+      {isLoading ? (
+        <div className="flex shrink-0 items-center justify-end gap-4 px-2 pb-2">
+          <span className="text-xs text-slate-400">Loading…</span>
+        </div>
+      ) : null}
+      <div className="reader-card-elevated mx-auto flex min-h-0 w-full max-w-[632px] flex-1 flex-col">
+        <div className="reader-card-shell flex min-h-0 flex-1 flex-col">
+          <div
+            ref={scrollContainerRef}
+            onMouseDownCapture={(event) => {
+              const target = event.target as unknown
+              if (!(target instanceof Element)) return
+              const insideTextBlock = target.closest('[data-textblock-id]')
+              if (!insideTextBlock) {
+                onRequestClickOutside()
+              }
+            }}
+            className="reader-card-shell__scroll relative space-y-6 px-4 py-4"
+          >
           {sectionOrder.map((sectionIndex, idx) => {
             const ctx = deriveSectionContext(sectionIndex, idx, {
               sections,
@@ -398,6 +388,7 @@ export default function Viewer({
               <SectionBoundaryCard {...loadMoreProps} />
             ) : null
           })()}
+          </div>
         </div>
       </div>
     </section>

@@ -36,7 +36,7 @@ export default function SectionBoundaryCard({
 
   return (
     <div
-      className="w-full rounded-md border-0 bg-bg-secondary p-4 font-uiTypeface"
+      className="w-full rounded-md border-0 bg-transparent p-4 font-uiTypeface"
     >
       {title ? (
         <div className="flex items-start justify-between gap-4">

@@ -3,6 +3,13 @@
   Import after counterfoil semanticTokens.css so --fg-primary exists.
 */
 :root {
+  --bg-primary: #fbfbfb;
+  --border-card: #ffffff;
+  /* Room for reader-card drop-shadow (blur + offset); columns use overflow: visible. */
+  --reader-shadow-gutter: 0.75rem;
+  --right-sidebar-content-width: 18rem;
+  /* Floating surfaces: viewer Section + sidebar reader cards (ticket 121). */
+  --shadow-surface: 0 4px 12px rgb(0 0 0 / 0.08), 0 1px 4px rgb(0 0 0 / 0.06);
   --bg-endnote: color-mix(in srgb, var(--fg-primary) 14%, white);
   --bg-endnote-hover: color-mix(in srgb, var(--fg-primary) 22%, white);
   --text-endnote: color-mix(in srgb, var(--fg-primary) 82%, black);

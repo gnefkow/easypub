@@ -21,6 +21,10 @@ type TopBarProps = {
   onViewerLanguageChange: (language: string) => void
   onExecuteQueue: () => void
   canExecute: boolean
+  powerMode?: boolean
+  onTogglePowerMode?: () => void
+  /** Home file list vs loaded book (ticket 121). */
+  layout?: 'home' | 'reader'
 }
 
 export default function TopBar({
@@ -40,13 +44,16 @@ export default function TopBar({
   onViewerLanguageChange,
   onExecuteQueue,
   canExecute,
+  powerMode = false,
+  onTogglePowerMode,
+  layout = 'home',
 }: TopBarProps) {
   const selectedLanguageLabel =
     LANGUAGE_OPTIONS.find((opt) => opt.value === viewerLanguage)?.label ??
     viewerLanguage
 
   return (
-    <header className="bg-bg-primary" data-component="TopBar">
+    <header data-component="TopBar" data-top-bar-layout={layout}>
       <div className="top-bar-inner">
         <div className="top-bar-easypub">
           {onEasyPubClick ? (
@@ -70,6 +77,19 @@ export default function TopBar({
           ) : null}
         </div>
         <div className="top-bar-actions flex items-center justify-end">
+          {onEasyPubClick && onTogglePowerMode ? (
+            <label className="top-bar-power-mode flex items-center gap-2 text-xs text-slate-600 select-none">
+              <span>Power Mode</span>
+              <input
+                type="checkbox"
+                checked={powerMode}
+                onChange={onTogglePowerMode}
+                className="h-4 w-4"
+                style={{ accentColor: 'var(--fg-primary)' }}
+                aria-label="Toggle Power Mode"
+              />
+            </label>
+          ) : null}
           {onEasyPubClick ? (
             <Button variant="primary" onClick={onExecuteQueue} disabled={!canExecute}>
               Update Epub
