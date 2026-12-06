@@ -3,7 +3,7 @@ import { promises as fs } from 'fs'
 import * as cheerio from 'cheerio'
 import nspell from 'nspell'
 import dictionary from 'dictionary-en'
-import { workingDir } from './paths.js'
+import { dictionaryPath, ensureBookDir, ensureSafeFilename } from './paths.js'
 
 const spellchecker = nspell(dictionary.aff, dictionary.dic)
 
@@ -68,8 +68,9 @@ export function spellcheckBlocks(blocks, customDictionary) {
   })
 }
 
-export async function readDictionary(filename) {
-  const dictPath = path.join(workingDir, `${filename}.dictionary.json`)
+export async function readDictionary(slug) {
+  ensureSafeFilename(slug)
+  const dictPath = dictionaryPath(slug)
   try {
     const data = await fs.readFile(dictPath, 'utf-8')
     return JSON.parse(data)
@@ -78,7 +79,9 @@ export async function readDictionary(filename) {
   }
 }
 
-export async function writeDictionary(filename, words) {
-  const dictPath = path.join(workingDir, `${filename}.dictionary.json`)
+export async function writeDictionary(slug, words) {
+  ensureSafeFilename(slug)
+  await ensureBookDir(slug)
+  const dictPath = dictionaryPath(slug)
   await fs.writeFile(dictPath, JSON.stringify(words, null, 2), 'utf-8')
 }

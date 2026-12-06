@@ -4,7 +4,7 @@ import { promises as fs } from 'fs'
 import AdmZip from 'adm-zip'
 import * as cheerio from 'cheerio'
 import { randomUUID } from 'crypto'
-import { workingDir, ensureSafeFilename } from '../lib/paths.js'
+import { epubPath, ensureSafeFilename, ensureBookDir } from '../lib/paths.js'
 import { createBackup, appendHistory } from '../lib/history.js'
 import { getContainerOpfPath } from '../lib/zip.js'
 import {
@@ -57,13 +57,15 @@ router.post('/:filename/queue', async (req, res) => {
     return
   }
 
-  const filePath = path.join(workingDir, requested)
+  const filePath = epubPath(requested)
   try {
     await fs.access(filePath)
   } catch {
     res.status(404).json({ error: 'File not found.' })
     return
   }
+
+  await ensureBookDir(requested)
 
   progressState.set(requested, {
     phase: 'loading-queue',
@@ -600,6 +602,7 @@ router.post('/:filename/queue', async (req, res) => {
   stripBlockIdsInZip(zip, opfPath, opfData)
   normalizeCoverMetadata(opfData)
   writeOpf(zip, opfPath, opfData)
+  await ensureBookDir(requested)
   zip.writeZip(filePath)
 
   progressState.set(requested, {

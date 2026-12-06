@@ -5,7 +5,14 @@ import { promises as fs } from 'fs'
 import AdmZip from 'adm-zip'
 import * as cheerio from 'cheerio'
 import { randomUUID } from 'crypto'
-import { workingDir, ensureSafeFilename } from '../lib/paths.js'
+import {
+  ensureSafeFilename,
+  slugFromBasename,
+  allocateBookSlug,
+  ensureBookDir,
+  epubPath,
+  listBookSlugs,
+} from '../lib/paths.js'
 import { readHistory, createBackup, appendHistory, historyDirFor } from '../lib/history.js'
 import { getContainerOpfPath } from '../lib/zip.js'
 import {
@@ -22,74 +29,44 @@ import { ensureBlockIdsInZip, mergeHtmlBodies } from '../lib/html-blocks.js'
 
 const router = express.Router()
 
-const storage = multer.diskStorage({
-  destination: workingDir,
-  filename: async (_req, file, callback) => {
-    const original = file.originalname
-    const ext = path.extname(original)
-    const baseName = path.basename(original, ext)
-    let candidate = `${baseName}${ext}`
-    let counter = 1
-    while (true) {
-      try {
-        await fs.access(path.join(workingDir, candidate))
-        candidate = `${baseName}-${counter}${ext}`
-        counter += 1
-      } catch {
-        break
-      }
-    }
-    callback(null, candidate)
-  },
-})
+const upload = multer({ storage: multer.memoryStorage() })
 
-const upload = multer({ storage })
+async function bookMetadata(slug) {
+  const filePath = epubPath(slug)
+  const fallbackTitle = slug.replace(/-/g, ' ')
+  let title = fallbackTitle
+  let author = ''
+  let lastUpdated = new Date(0).toISOString()
 
+  try {
+    const stat = await fs.stat(filePath)
+    lastUpdated = stat.mtime.toISOString()
+  } catch {
+    return { filename: slug, title: fallbackTitle, author: '', lastUpdated }
+  }
+
+  try {
+    const zip = new AdmZip(filePath)
+    const opfPath = getContainerOpfPath(zip)
+    const { data: opfData } = parseOpf(zip, opfPath)
+    const { title: t, author: a } = extractMetadataFromOpf(opfData)
+    if (t) title = t
+    if (a) author = a
+  } catch {
+    // use fallback
+  }
+
+  return { filename: slug, title, author, lastUpdated }
+}
 
 router.get('/', async (_req, res) => {
-  const entries = await fs.readdir(workingDir, { withFileTypes: true })
-  const files = entries
-    .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.epub'))
-    .map((entry) => entry.name)
-    .sort((a, b) => a.localeCompare(b))
+  const files = await listBookSlugs()
   res.json({ files })
 })
 
 router.get('/index', async (_req, res) => {
-  const entries = await fs.readdir(workingDir, { withFileTypes: true })
-  const epubEntries = entries.filter(
-    (entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.epub')
-  )
-
-  const books = await Promise.all(
-    epubEntries.map(async (entry) => {
-      const filePath = path.join(workingDir, entry.name)
-      const fallbackTitle = entry.name.replace(/\.epub$/i, '')
-      let title = fallbackTitle
-      let author = ''
-      let lastUpdated = new Date(0).toISOString()
-
-      try {
-        const stat = await fs.stat(filePath)
-        lastUpdated = stat.mtime.toISOString()
-      } catch {
-        return { filename: entry.name, title: fallbackTitle, author: '', lastUpdated }
-      }
-
-      try {
-        const zip = new AdmZip(filePath)
-        const opfPath = getContainerOpfPath(zip)
-        const { data: opfData } = parseOpf(zip, opfPath)
-        const { title: t, author: a } = extractMetadataFromOpf(opfData)
-        if (t) title = t
-        if (a) author = a
-      } catch {
-        // use fallback title and empty author
-      }
-
-      return { filename: entry.name, title, author, lastUpdated }
-    })
-  )
+  const slugs = await listBookSlugs()
+  const books = await Promise.all(slugs.map((slug) => bookMetadata(slug)))
 
   books.sort(
     (a, b) =>
@@ -104,12 +81,21 @@ router.post('/', upload.single('file'), async (req, res) => {
     res.status(400).json({ error: 'No file uploaded.' })
     return
   }
-  res.json({ filename: req.file.filename })
+  try {
+    const baseSlug = slugFromBasename(req.file.originalname || 'imported-book.epub')
+    const slug = await allocateBookSlug(baseSlug)
+    await ensureBookDir(slug)
+    await fs.writeFile(epubPath(slug), req.file.buffer)
+    res.json({ filename: slug })
+  } catch (err) {
+    console.error('[import] error:', err)
+    res.status(500).json({ error: err?.message || 'Import failed.' })
+  }
 })
 
 router.get('/:filename', async (req, res) => {
   const requested = ensureSafeFilename(req.params.filename)
-  const filePath = path.join(workingDir, requested)
+  const filePath = epubPath(requested)
   try {
     await fs.access(filePath)
     res.sendFile(filePath)
@@ -120,7 +106,7 @@ router.get('/:filename', async (req, res) => {
 
 router.post('/:filename/ensure-block-ids', async (req, res) => {
   const requested = ensureSafeFilename(req.params.filename)
-  const filePath = path.join(workingDir, requested)
+  const filePath = epubPath(requested)
   try {
     await fs.access(filePath)
   } catch {
@@ -129,6 +115,7 @@ router.post('/:filename/ensure-block-ids', async (req, res) => {
   }
 
   try {
+    await ensureBookDir(requested)
     const zip = new AdmZip(filePath)
     const opfPath = getContainerOpfPath(zip)
     const { data: opfData } = parseOpf(zip, opfPath)
@@ -153,7 +140,7 @@ router.get('/:filename/history', async (req, res) => {
 
 router.get('/:filename/endnotes', async (req, res) => {
   const requested = ensureSafeFilename(req.params.filename)
-  const filePath = path.join(workingDir, requested)
+  const filePath = epubPath(requested)
   try {
     await fs.access(filePath)
   } catch {
@@ -195,7 +182,6 @@ router.get('/:filename/endnotes', async (req, res) => {
       const noteId = $el.attr('id') || ''
       $el.find('a[epub\\:type="backlink"]').remove()
       const innerHtml = $el.html()?.trim() || ''
-      // Strip wrapping <p> if it's the only element
       const text = innerHtml.replace(/^\s*<p>([\s\S]*)<\/p>\s*$/, '$1').trim()
       if (text) {
         const uid = randomUUID().slice(0, 4)
@@ -221,7 +207,7 @@ router.post('/:filename/merge', async (req, res) => {
     return
   }
 
-  const filePath = path.join(workingDir, requested)
+  const filePath = epubPath(requested)
   await fs.access(filePath)
 
   const zip = new AdmZip(filePath)
@@ -268,6 +254,7 @@ router.post('/:filename/merge', async (req, res) => {
   setSpineItems(opfData, updatedSpine)
 
   writeOpf(zip, opfPath, opfData)
+  await ensureBookDir(requested)
   zip.writeZip(filePath)
 
   const history = await appendHistory(requested, {
@@ -282,7 +269,7 @@ router.post('/:filename/merge', async (req, res) => {
 
 router.post('/:filename/undo', async (req, res) => {
   const requested = ensureSafeFilename(req.params.filename)
-  const filePath = path.join(workingDir, requested)
+  const filePath = epubPath(requested)
   await fs.access(filePath)
 
   const historyDir = await historyDirFor(requested)
@@ -295,6 +282,7 @@ router.post('/:filename/undo', async (req, res) => {
   }
 
   const backupPath = path.join(historyDir, latest)
+  await ensureBookDir(requested)
   await fs.copyFile(backupPath, filePath)
   await fs.unlink(backupPath)
 
