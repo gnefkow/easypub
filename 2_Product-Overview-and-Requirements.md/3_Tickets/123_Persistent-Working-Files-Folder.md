@@ -1,5 +1,6 @@
 ---
 **Status**: Completed (2026-12-05)
+**Commit**: `cb5e36454a6a667f0f30a598a1ef4b68ea2c831f` (`cb5e364`)
 **Keywords**: file storage, library, Library, workingFiles, book slug, EASYPUB_DATA_DIR, Application Support, paths.js, ensureDirs, nested books, work.epub, dictionary.json, history, migration, import, Update Epub, V1 launch step 1, ticket 123
 ---
 
