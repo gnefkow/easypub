@@ -1,3 +1,9 @@
+---
+**Status**: Completed (2026-12-05)
+**Commit**: `1f11c8fd050d8c4ea9f6614c8d964791406cf6dd` (`1f11c8f`)
+**Keywords**: export, Save, Export, showSaveFilePicker, exportEpub, work.epub, Application Support, Import Epub, home list, BookList, ellipsis, middle truncation, slug.epub, SaveBeforeExportModal, queue, ticket 124, PRD 1.8, V1 launch
+---
+
 ## **Overview: The Export and Save Paradigm**
 In the last ticket, we "tucked away" the working files on the user's ~/Library folder, effectively offuscating the files. We previously had handles for a user to be able to import ebooks to work on. This ticket completes the circle by enabling users to get their files "out" of the app. 
 
