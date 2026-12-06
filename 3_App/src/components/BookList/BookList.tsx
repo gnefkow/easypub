@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import ListItem from './ListItem'
 import type { BookEntry } from './types'
+import { exportEpubFromLibrary } from '../../utils/exportEpub'
+import { suggestedExportFilename } from '../../utils/filename'
 
 type BookListProps = {
   onSelectBook: (filename: string) => void
@@ -34,6 +36,13 @@ export default function BookList({ onSelectBook }: BookListProps) {
     }
   }
 
+  const handleExportBook = useCallback((book: BookEntry) => {
+    void exportEpubFromLibrary(
+      book.filename,
+      suggestedExportFilename(book.filename, book.title)
+    )
+  }, [])
+
   return (
     <div
       className="book-list flex h-full min-h-0 flex-col"
@@ -64,6 +73,7 @@ export default function BookList({ onSelectBook }: BookListProps) {
               <span className="book-list-header__cell">Author</span>
               <span className="book-list-header__cell">Filename</span>
               <span className="book-list-header__cell">Last Updated</span>
+              <span className="book-list-header__cell book-list-header__cell--actions" />
             </div>
             {books.map((book) => (
               <ListItem
@@ -71,6 +81,7 @@ export default function BookList({ onSelectBook }: BookListProps) {
                 book={book}
                 lastUpdatedLabel={formatDate(book.lastUpdated)}
                 onSelect={() => onSelectBook(book.filename)}
+                onExport={() => handleExportBook(book)}
               />
             ))}
           </div>

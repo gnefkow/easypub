@@ -346,13 +346,29 @@
   [data-component='BookList'] .book-list-header,
   [data-component='BookListItem'].book-list-item {
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 11rem);
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 11rem) 2.5rem;
     column-gap: 1rem;
     align-items: center;
     width: 100%;
     box-sizing: border-box;
     text-align: left;
     font-family: sans-serif;
+  }
+
+  [data-component='BookListItem'] .book-list-item__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 2rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease;
+  }
+
+  [data-component='BookListItem'].book-list-item:hover .book-list-item__actions,
+  [data-component='BookListItem'].book-list-item:focus-within .book-list-item__actions {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   [data-component='BookList'] .book-list-header {
@@ -391,8 +407,24 @@
   }
 
   [data-component='BookListItem'] .book-list-item__cell--filename {
+    position: relative;
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
     color: var(--text-secondary);
     font-size: 0.8125rem;
+  }
+
+  [data-component='BookListItem'] .book-list-item__filename-measure {
+    position: absolute;
+    left: 0;
+    top: 0;
+    visibility: hidden;
+    pointer-events: none;
+    white-space: nowrap;
+    font-size: inherit;
+    font-family: inherit;
   }
 
   [data-component='BookListItem'] .book-list-item__cell--date {

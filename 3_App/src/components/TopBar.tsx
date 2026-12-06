@@ -21,6 +21,7 @@ type TopBarProps = {
   onViewerLanguageChange: (language: string) => void
   onExecuteQueue: () => void
   canExecute: boolean
+  onExport?: () => void
   powerMode?: boolean
   onTogglePowerMode?: () => void
   /** Home file list vs loaded book (ticket 121). */
@@ -44,6 +45,7 @@ export default function TopBar({
   onViewerLanguageChange,
   onExecuteQueue,
   canExecute,
+  onExport,
   powerMode = false,
   onTogglePowerMode,
   layout = 'home',
@@ -91,9 +93,16 @@ export default function TopBar({
             </label>
           ) : null}
           {onEasyPubClick ? (
-            <Button variant="primary" onClick={onExecuteQueue} disabled={!canExecute}>
-              Update Epub
-            </Button>
+            <>
+              <Button variant="primary" onClick={onExecuteQueue} disabled={!canExecute}>
+                Save
+              </Button>
+              {onExport ? (
+                <Button variant="secondary" onClick={onExport}>
+                  Export
+                </Button>
+              ) : null}
+            </>
           ) : null}
           {/* TopBar More Menu */}
           <Dropdown

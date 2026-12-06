@@ -14,6 +14,9 @@ import type { RightSidebarPanel } from '../components/RightSidebar/types'
 import Viewer from '../components/viewer/Viewer'
 import ProgressBox from '../components/ProgressBox'
 import SaveBeforeHomeModal from '../components/SaveBeforeHomeModal'
+import SaveBeforeExportModal from '../components/SaveBeforeExportModal'
+import { exportEpubFromLibrary } from '../utils/exportEpub'
+import { suggestedExportFilename } from '../utils/filename'
 import SectionSidebar from '../components/sectionSidebar/SectionSidebar'
 import Home from './Home'
 import {
@@ -97,7 +100,9 @@ export default function ReaderView() {
   const [forceProgressVisible, setForceProgressVisible] = useState(false)
   const [progressModalOpen, setProgressModalOpen] = useState(false)
   const [saveBeforeHomeOpen, setSaveBeforeHomeOpen] = useState(false)
+  const [saveBeforeExportOpen, setSaveBeforeExportOpen] = useState(false)
   const navigateHomeAfterQueueRef = useRef(false)
+  const exportAfterQueueRef = useRef(false)
   const [book, setBook] = useState<any | null>(null)
   const [currentSectionIndex, setCurrentSectionIndex] = useState<number | null>(
     null
@@ -562,6 +567,37 @@ export default function ReaderView() {
   const handleSaveBeforeHomeSave = () => {
     setSaveBeforeHomeOpen(false)
     navigateHomeAfterQueueRef.current = true
+    void handleExecuteQueue()
+  }
+
+  const resolveBookTitleForFile = (filename: string) =>
+    workingFileTitles[filename] || filename.replace(/\.epub$/i, '')
+
+  const runExportForFile = (filename: string) => {
+    void exportEpubFromLibrary(
+      filename,
+      suggestedExportFilename(filename, resolveBookTitleForFile(filename))
+    )
+  }
+
+  const hasPendingSaveWork =
+    !!(queueItems.length || endnotes.some((en) => en.text)) &&
+    !!selectedWorkingFile
+
+  const handleExportClick = () => {
+    if (!selectedWorkingFile) {
+      return
+    }
+    if (queueItems.length > 0) {
+      setSaveBeforeExportOpen(true)
+      return
+    }
+    runExportForFile(selectedWorkingFile)
+  }
+
+  const handleSaveBeforeExportSave = () => {
+    setSaveBeforeExportOpen(false)
+    exportAfterQueueRef.current = true
     void handleExecuteQueue()
   }
 
@@ -1333,6 +1369,7 @@ export default function ReaderView() {
       const err = await response.json().catch(() => ({}))
       console.error('Queue submit failed:', err)
       navigateHomeAfterQueueRef.current = false
+      exportAfterQueueRef.current = false
       setIsLoading(false)
       setProgressVisible(false)
       return
@@ -1371,6 +1408,7 @@ export default function ReaderView() {
 
     if (navigateHomeAfterQueueRef.current) {
       navigateHomeAfterQueueRef.current = false
+      exportAfterQueueRef.current = false
       if (queueSucceeded) {
         setIsLoading(false)
         setProgressVisible(false)
@@ -1378,6 +1416,11 @@ export default function ReaderView() {
         handleBackHome()
         return
       }
+    }
+
+    const shouldExportAfter = exportAfterQueueRef.current
+    if (shouldExportAfter) {
+      exportAfterQueueRef.current = false
     }
 
     setQueueItems([])
@@ -1389,6 +1432,10 @@ export default function ReaderView() {
     await loadWorkingFile(selectedWorkingFile)
     setIsLoading(false)
     setProgressPhase('complete')
+
+    if (shouldExportAfter && queueSucceeded && selectedWorkingFile) {
+      runExportForFile(selectedWorkingFile)
+    }
   }
 
   const handleUndo = async () => {
@@ -2188,7 +2235,8 @@ export default function ReaderView() {
       viewerLanguage={viewerLanguage}
       onViewerLanguageChange={setViewerLanguage}
       onExecuteQueue={handleExecuteQueue}
-      canExecute={!!(queueItems.length || endnotes.some((en) => en.text)) && !!selectedWorkingFile}
+      canExecute={hasPendingSaveWork}
+      onExport={book ? handleExportClick : undefined}
       onShowHistory={() => setHistoryOpen(true)}
       onShowProgressBox={() => {
         setForceProgressVisible(true)
@@ -2292,6 +2340,12 @@ export default function ReaderView() {
         onClose={() => setSaveBeforeHomeOpen(false)}
         onSave={handleSaveBeforeHomeSave}
         onDiscard={handleSaveBeforeHomeDiscard}
+      />
+      <SaveBeforeExportModal
+        open={saveBeforeExportOpen}
+        bookTitle={saveBeforeHomeBookTitle}
+        onClose={() => setSaveBeforeExportOpen(false)}
+        onSave={handleSaveBeforeExportSave}
       />
       <ProgressBox
         title={`Updating ${progressTotal} items in ${selectedWorkingFile || 'epub'}`}
