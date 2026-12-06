@@ -1,0 +1,4 @@
+body {
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}

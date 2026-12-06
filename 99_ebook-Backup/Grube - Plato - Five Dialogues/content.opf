@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package version="2.0" unique-identifier="uuid_id" xmlns="http://www.idpf.org/2007/opf">
+  <metadata xmlns:opf="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:calibre="http://calibre.kovidgoyal.net/2009/metadata">
+    <dc:language>en</dc:language>
+    <dc:title>Plato: Five Dialogues</dc:title>
+    <dc:contributor opf:role="bkp">calibre (6.13.0) [https://calibre-ebook.com]</dc:contributor>
+    <dc:date>2012-04-25T15:18:26+00:00</dc:date>
+    <dc:date opf:event="modification" xmlns:opf="http://www.idpf.org/2007/opf">2026-03-03</dc:date>
+    <meta name="calibre:timestamp" content="2025-08-01T19:41:44.483461+00:00"/>
+    <meta name="cover" content="cover"/>
+    <meta name="Sigil version" content="2.7.0"/>
+    <dc:identifier id="uuid_id" opf:scheme="uuid">1f864f95-6671-4d16-ba95-a86ce4dd0373</dc:identifier>
+    <dc:creator opf:role="aut">Plato</dc:creator>
+    <dc:contributor opf:role="trl">Grube, G. M. A.</dc:contributor>
+    <dc:contributor opf:role="edt">John M. Cooper</dc:contributor>
+  </metadata>
+  <manifest>
+    <item id="cover" href="cover_image.jpg" media-type="image/jpeg"/>
+    <item id="titlepage" href="titlepage.xhtml" media-type="application/xhtml+xml"/>
+    <item id="id13" href="index_split_000.html" media-type="application/xhtml+xml"/>
+    <item id="id11" href="index_split_002.html" media-type="application/xhtml+xml"/>
+    <item id="id4" href="index-1_1.jpg" media-type="image/jpeg"/>
+    <item id="id2" href="index-168_1.jpg" media-type="image/jpeg"/>
+    <item id="page_css" href="page_styles.css" media-type="text/css"/>
+    <item id="css" href="stylesheet.css" media-type="text/css"/>
+    <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+    <item id="item-1771113256471" href="index_split_000-split-60746203.xhtml" media-type="application/xhtml+xml"/>
+    <item id="item-1771272396159" href="index_split_000-split-07701707-split-16771029-split-57319944.xhtml" media-type="application/xhtml+xml"/>
+    <item id="item-1771272596438" href="index_split_000-split-60746203-split-53574654-split-46654318.xhtml" media-type="application/xhtml+xml"/>
+    <item id="item-1771272693330" href="index_split_000-split-60746203-split-79137717.xhtml" media-type="application/xhtml+xml"/>
+    <item id="item-1771277721360" href="index_split_000-split-60746203-split-79137717-split-55599425.xhtml" media-type="application/xhtml+xml"/>
+    <item id="item-1771277805932" href="index_split_000-split-60746203-split-53574654-split-46654318-split-45520291.xhtml" media-type="application/xhtml+xml"/>
+    <item id="item-1771278228862" href="index_split_000-split-60746203-split-53574654-split-46654318-split-45520291-split-32033114.xhtml" media-type="application/xhtml+xml"/>
+    <item id="item-1771278329926" href="index_split_000-split-07701707-split-16771029-split-57319944-split-00367437.xhtml" media-type="application/xhtml+xml"/>
+    <item id="item-1771278443775" href="index_split_000-split-60746203-split-53574654-split-46654318-split-45520291-split-32033114-split-39481354.xhtml" media-type="application/xhtml+xml"/>
+    <item id="item-1771278646374" href="index_split_000-split-60746203-split-53574654-split-46654318-split-45520291-split-32033114-split-39481354-split-38325072.xhtml" media-type="application/xhtml+xml"/>
+    <item id="item-1771278646396" href="index_split_000-split-60746203-split-53574654-split-46654318-split-45520291-split-32033114-split-39481354-split-38325072-split-09254675.xhtml" media-type="application/xhtml+xml"/>
+    <item id="item-1771278646400" href="index_split_000-split-60746203-split-53574654-split-46654318-split-45520291-split-32033114-split-39481354-split-38325072-split-09254675-split-83162528.xhtml" media-type="application/xhtml+xml"/>
+    <item id="easypub-styles" href="easypub-styles.css" media-type="text/css"/>
+  </manifest>
+  <spine toc="ncx">
+    <itemref idref="titlepage"/>
+    <itemref idref="id13"/>
+    <itemref idref="item-1771272396159"/>
+    <itemref idref="item-1771278329926"/>
+    <itemref idref="item-1771113256471"/>
+    <itemref idref="item-1771272693330"/>
+    <itemref idref="item-1771277721360"/>
+    <itemref idref="item-1771272596438"/>
+    <itemref idref="item-1771277805932"/>
+    <itemref idref="item-1771278228862"/>
+    <itemref idref="item-1771278443775"/>
+    <itemref idref="item-1771278646374"/>
+    <itemref idref="item-1771278646396"/>
+    <itemref idref="item-1771278646400"/>
+    <itemref idref="id11"/>
+  </spine>
+  <guide>
+    <reference type="cover" title="Title page" href="titlepage.xhtml"/>
+  </guide>
+</package>
