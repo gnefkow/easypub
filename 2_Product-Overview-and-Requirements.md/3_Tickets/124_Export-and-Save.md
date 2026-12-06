@@ -1,6 +1,6 @@
 ---
 **Status**: Completed (2026-12-05)
-**Commit**: `1f11c8fd050d8c4ea9f6614c8d964791406cf6dd` (`1f11c8f`)
+**Commit**: `1f11c8fd050d8c4ea9f6614c8d964791406cf6dd` (`1f11c8f`); ticket metadata + memory `f02bf633a9532c46a2b79346d12bcaf7f28690b5` (`f02bf63`)
 **Keywords**: export, Save, Export, showSaveFilePicker, exportEpub, work.epub, Application Support, Import Epub, home list, BookList, ellipsis, middle truncation, slug.epub, SaveBeforeExportModal, queue, ticket 124, PRD 1.8, V1 launch
 ---
 
